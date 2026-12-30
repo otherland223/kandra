@@ -1,6 +1,6 @@
 [DOCUMENT]
 MID: 21e4c38b002c4a178f8c3f078d022bc5
-TITLE: Kandra architecture
+TITLE: kandra architecture
 VERSION: 0.7.1
 OPTIONS:
   VIEW_STYLE: Table
@@ -83,7 +83,7 @@ TITLE: How to read this document
 STATEMENT: >>>
 The levels are those of the C4 model (c4model.com). Each element has one level, and its parent is one level up.
 
-- **System**: Kandra as a whole.
+- **System**: kandra as a whole.
 - **Container**: something that runs or stores data on its own. This does not mean Docker.
 - **Component**: a part with one job inside one container. SOURCE names its files.
 - **Code** is the fourth level: the files themselves. They are linked and not described here.
@@ -115,7 +115,7 @@ Asks the questions, decides, and reads the lists. Writes normal sentences to Cla
 UID: PER-2
 TITLE: Maintainer of a lab system
 STATEMENT: >>>
-Installs Kandra, writes FIELD.md, connects the backup disk.
+Installs kandra, writes FIELD.md, connects the backup disk.
 <<<
 
 [OUTSIDE]
@@ -129,13 +129,13 @@ The program from Anthropic in which the AI works. It reads the instructions, run
 UID: OUT-2
 TITLE: Backup disk
 STATEMENT: >>>
-A folder on another disk. Kandra writes to it only when a backup is started.
+A folder on another disk. kandra writes to it only when a backup is started.
 <<<
 
 [ELEMENT]
 UID: SYS
 C4_LEVEL: System
-TITLE: Kandra
+TITLE: kandra
 STATEMENT: >>>
 Takes one scientist from data to reviewed findings and the draft of a paper, on one Linux computer, and keeps track of which results still hold. An AI program runs the agents, today Claude Code.
 <<<
@@ -538,7 +538,7 @@ STATEMENT: >>>
 The register keeps what was said about a result: its last own status, decisions and reviews. The status that people see is worked out from all of them each time.
 <<<
 REASON: >>>
-A stored status gets old without anybody noticing. That is the problem which Kandra is made for.
+A stored status gets old without anybody noticing. That is the problem which kandra is made for.
 <<<
 PRICE: >>>
 Each check reads everything. With 9,000 rows this takes seconds.

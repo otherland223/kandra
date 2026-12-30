@@ -1,10 +1,10 @@
-# Kandra
+# kandra
 
 **A system for scientific discovery in your own data.**
 
 [![Tests](../../actions/workflows/tests.yml/badge.svg)](../../actions/workflows/tests.yml) [![Requirements](../../actions/workflows/page.yml/badge.svg)](https://otherland223.github.io/kandra/requirements/) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
-Kandra covers the whole way from raw data to the draft of a paper. It finds the questions in your data, tests them, challenges the answers and keeps track of what still holds. The scientist chooses the direction. After a yes to the plan, the agents work through it on their own, for hours when it is large.
+kandra covers the whole way from raw data to the draft of a paper. It finds the questions in your data, tests them, challenges the answers and keeps track of what still holds. The scientist chooses the direction. After a yes to the plan, the agents work through it on their own, for hours when it is large.
 
 <div align="center">
 <picture>
@@ -24,7 +24,7 @@ An AI can analyse a dataset in minutes. That is not yet research.
 - It agrees too easily. When the scientist says what should come out, that tends to come out.
 - Weeks later a batch turns out to be bad. Which of the forty results used it, and which figure in the paper?
 
-Kandra separates the roles, fixes what would disprove an idea before the analysis, and keeps the record in plain files instead of in the chat.
+kandra separates the roles, fixes what would disprove an idea before the analysis, and keeps the record in plain files instead of in the chat.
 
 ## How you work with it
 
@@ -33,7 +33,7 @@ There is no separate app. You open a project folder, start the AI program in the
 **It begins with a greeting.** You see what exists, what the AI can see, and how to change that:
 
 ```text
-Kandra, project plants_light. 3 results so far, 1 not reviewed. The list: ~/ledger/FINDINGS.md
+kandra, project plants_light. 3 results so far, 1 not reviewed. The list: ~/ledger/FINDINGS.md
 The AI sees: this project, the data and your decisions. Findings of other projects are hidden.
 To change it, say: "show the other projects" (for 60 minutes) or "start fresh, without earlier results".
 ```
@@ -81,7 +81,7 @@ You start and end an arc. The AI is told to offer a new one when two signs say t
 
 ## One whole run as an example
 
-Four messages led from three raw files to a two-page draft with figures, for 9.31 US dollars. The study is invented, with known effects, and an AI played the scientist. Kandra noticed that the light on one bench had dropped for eleven days, which nobody had mentioned, and the intervals of its results contain the effects built into the data. The critic found a real fault: the first look had already calculated what was tested later, so the test could not surprise anyone. Two of the results also depend on leaving that bench out. [The conversation, the draft and the reviews](docs/example/README.md)
+Four messages led from three raw files to a two-page draft with figures, for 9.31 US dollars. The study is invented, with known effects, and an AI played the scientist. kandra noticed that the light on one bench had dropped for eleven days, which nobody had mentioned, and the intervals of its results contain the effects built into the data. The critic found a real fault: the first look had already calculated what was tested later, so the test could not surprise anyone. Two of the results also depend on leaving that bench out. [The conversation, the draft and the reviews](docs/example/README.md)
 
 <div align="center">
 
@@ -100,9 +100,9 @@ git clone https://github.com/otherland223/kandra && cd kandra
 python3 demo/demo.py
 ```
 
-It installs Kandra into a temporary folder, plays a short story with the real scripts, and deletes the folder. The story shows how a decision reaches older results. It does not show the agents.
+It installs kandra into a temporary folder, plays a short story with the real scripts, and deletes the folder. The story shows how a decision reaches older results. It does not show the agents.
 
-To work with your own data you also need an AI program that runs the agents. Today this is [Claude Code](https://code.claude.com/docs) with an account. Start it once before you install Kandra.
+To work with your own data you also need an AI program that runs the agents. Today this is [Claude Code](https://code.claude.com/docs) with an account. Start it once before you install kandra.
 
 ```bash
 bash install.sh --dry-run    # shows what would be written
@@ -111,7 +111,7 @@ bash install.sh
 
 - It adds to `~/.claude`: agents, workflows, a block of rules in `CLAUDE.md`, and hooks, which are small scripts that Claude Code runs at fixed moments.
 - It makes `~/ledger` and `~/shared_data`, and allows the register commands and reading `~/shared_data` without asking you.
-- It applies to all sessions on this computer. Where its rules and the `CLAUDE.md` of a project disagree about status words, protocols or questions to you, the rules of Kandra win.
+- It applies to all sessions on this computer. Where its rules and the `CLAUDE.md` of a project disagree about status words, protocols or questions to you, the rules of kandra win.
 - `bash uninstall.sh` takes it out again. The register and your data stay.
 
 Then describe your subject in `~/ledger/FIELD.md`, open a project folder in your home folder, start `claude` and ask your question.
@@ -165,9 +165,9 @@ What you can change: `FIELD.md` for your subject, `STANDARDS.md` for the statist
 
 ## Compared with other systems
 
-Kandra is for a scientist who has their own data, wants to choose the direction, and has to be able to defend each result later.
+kandra is for a scientist who has their own data, wants to choose the direction, and has to be able to defend each result later.
 
-| | Kandra | [AI Scientist-v2](https://github.com/SakanaAI/AI-Scientist-v2) | [Agent Laboratory](https://github.com/SamuelSchmidgall/AgentLaboratory) | [Kosmos](https://arxiv.org/abs/2511.02824) | [Scientific Agent Skills](https://github.com/K-Dense-AI/scientific-agent-skills) |
+| | kandra | [AI Scientist-v2](https://github.com/SakanaAI/AI-Scientist-v2) | [Agent Laboratory](https://github.com/SamuelSchmidgall/AgentLaboratory) | [Kosmos](https://arxiv.org/abs/2511.02824) | [Scientific Agent Skills](https://github.com/K-Dense-AI/scientific-agent-skills) |
 |---|---|---|---|---|---|
 | Aim | explore and test your own data together with you, up to the draft of a paper | write a paper from an idea, autonomously | support from literature to report | long autonomous search in a dataset | give an agent scientific tools |
 | Writes a paper or report | a draft from reviewed results, new, tried only with an invented study | yes | yes | yes | has skills for it |
@@ -177,7 +177,7 @@ Kandra is for a scientist who has their own data, wants to choose the direction,
 | Published evidence | small, own tests only | a workshop paper accepted in peer review | yes, in a paper | 79.4 % of statements judged accurate | not checked |
 | Licence | MIT | own licence with conditions | MIT | not stated | MIT |
 
-"Not described" means that the linked page does not mention it, read on 30 December 2026. The other systems were not run for this table. When you want a wide literature search, or research that needs no scientist at all, they are ahead. Scientific Agent Skills can be used together with Kandra. [Sources](docs/comparison.md)
+"Not described" means that the linked page does not mention it, read on 30 December 2026. The other systems were not run for this table. When you want a wide literature search, or research that needs no scientist at all, they are ahead. Scientific Agent Skills can be used together with kandra. [Sources](docs/comparison.md)
 
 ## Limits
 
@@ -188,7 +188,7 @@ Kandra is for a scientist who has their own data, wants to choose the direction,
 - **Runs of hours** are known from use in one lab. The runs published here took minutes.
 - **Guards read commands as text.** They stop accidents, not a script that writes somewhere else. When a hook itself fails, it lets the action pass so that work is not blocked.
 - **The data store is new.** It is tested with small invented files, not yet with the data of a real lab. The earlier parts were used in one lab.
-- **Your messages are stored.** Every message in every session is written word for word to `~/ledger/pi_prompts.csv`. Kandra does not send this file anywhere and leaves it out of its backup, but do not share it.
+- **Your messages are stored.** Every message in every session is written word for word to `~/ledger/pi_prompts.csv`. kandra does not send this file anywhere and leaves it out of its backup, but do not share it.
 - **Linux only,** for one user. Every folder directly in the home folder counts as a project. The path of the home folder must not contain a space.
 - **Cost:** a full research question cost 7.54 and 16.35 US dollars in two test runs with Claude Opus 5.5, a specific question 1.73. The invented example, up to the draft, cost 9.31, mostly with Claude Opus 5.6.
 

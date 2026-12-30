@@ -13,5 +13,5 @@ Read on 30 December 2026. None of the other systems was run. "Not described" mea
 
 - You have an idea in machine learning and want a paper draft: AI Scientist-v2 or Agent Laboratory.
 - You have a dataset and want many new ideas with literature: Kosmos.
-- Your agent needs to know the tools of chemistry, genomics or another subject: Scientific Agent Skills, also together with Kandra.
-- You want to explore and test your own experiments over months, choose the direction, and know at the end which results in your paper still hold: Kandra.
+- Your agent needs to know the tools of chemistry, genomics or another subject: Scientific Agent Skills, also together with kandra.
+- You want to explore and test your own experiments over months, choose the direction, and know at the end which results in your paper still hold: kandra.

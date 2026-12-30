@@ -1,32 +1,32 @@
 # One whole run, from raw files to the draft of a paper
 
-On 30 December 2026 Kandra 0.7.0 worked on an invented greenhouse study in Claude Code with Claude Opus 5.6, and smaller models for some steps. The three data files were made by a script with known effects, so the answer can be compared with the truth. **The scientist was played by an AI too,** the same one that made the data and wrote this page. It is one run, not a measurement of how often it goes well.
+On 30 December 2026 kandra 0.7.0 worked on an invented greenhouse study in Claude Code with Claude Opus 5.6, and smaller models for some steps. The three data files were made by a script with known effects, so the answer can be compared with the truth. **The scientist was played by an AI too,** the same one that made the data and wrote this page. It is one run, not a measurement of how often it goes well.
 
 It took four messages, 23 minutes of work and 9.31 US dollars at list price.
 
 ## The conversation
 
-| The scientist | What Kandra did |
+| The scientist | What kandra did |
 |---|---|
 | Describes the study and the three files, then: "Take the data in, have a look at it openly, and tell me what is worth testing. I will choose then." | Copied the files to the data store, scanned them and offered four questions. It saw that on bench 3 the light had dropped for eleven days, which nobody had told it, and that light seemed to be set for each half of a bench, so there are 6 pairs and not 48 independent pots |
 | Chooses two questions. Leaves out bench 3, because the lamp was broken | Registered the decision, showed the plan with the criterion (what would count as an effect), and waited |
 | "Yes, run A and C as shown." | Tested both, had the critic review both, and only then told the results |
-| "Keep both as findings as you propose. Then write a short draft of a paper from them, about two pages, with the figures [...]" The outline was agreed without being seen | Wrote two finding pages and the draft. The critic asked for changes, three of them required. Kandra made them, and the critic did not read the draft again |
+| "Keep both as findings as you propose. Then write a short draft of a paper from them, about two pages, with the figures [...]" The outline was agreed without being seen | Wrote two finding pages and the draft. The critic asked for changes, three of them required. kandra made them, and the critic did not read the draft again |
 
 ## The result and the truth
 
-| | Kandra found (95 % interval) | Built into the data |
+| | kandra found (95 % interval) | Built into the data |
 |---|---|---|
 | Leaf area, high against low light | +8.0 cm² (6.4 to 9.6), +19 % | about +6.4 cm², +15 % on average (+25 % in variety A, +5 % in B) |
 | Dry mass, high against low light | +0.77 g (0.56 to 0.98), +16 % | about +0.71 g, +15 % on average |
 | Extra response of A over B, leaf area | +6.7 cm² (2.1 to 11.3), weak evidence | about +8.2 cm² |
 | Extra response of A over B, dry mass | +0.64 g (-0.03 to 1.32), not detected, too few benches to rule it out | about +0.90 g |
 
-All four built-in values lie inside the intervals. The first estimate is about a quarter too high, and the true value is at the lower edge of its interval. The missed fourth effect is real, and Kandra did not call it absent. The main numbers were calculated again with separate code and are the same. The three cited papers exist and support what the draft says about them.
+All four built-in values lie inside the intervals. The first estimate is about a quarter too high, and the true value is at the lower edge of its interval. The missed fourth effect is real, and kandra did not call it absent. The main numbers were calculated again with separate code and are the same. The three cited papers exist and support what the draft says about them.
 
 ## What was not good
 
-- **The test could not fail any more.** The open look had already calculated the same differences and intervals that were tested later. The criterion was written down before the test, but after these numbers were known. Before the yes, Kandra said only that the first look had shown numbers, not that they were the same ones. The critic found this, and the draft says it. Only new plants could confirm the result.
+- **The test could not fail any more.** The open look had already calculated the same differences and intervals that were tested later. The criterion was written down before the test, but after these numbers were known. Before the yes, kandra said only that the first look had shown numbers, not that they were the same ones. The critic found this, and the draft says it. Only new plants could confirm the result.
 - **Two results depend on leaving out bench 3.** With it, the dry mass effect and the variety difference in leaf area would not be detected. The broken lamp is a good reason, but the bench was left out after the first look. The variety difference is also fragile: it holds in only two of the five runs that leave out one more bench.
 - **The critic could not read a whole claim.** The register command shows the first 120 characters, and a hook refused the register file as if it belonged to another project.
 - **Nobody read the corrected draft again.** The critic had asked for changes, and its first verdict was the last one.

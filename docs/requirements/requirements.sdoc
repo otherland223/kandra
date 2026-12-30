@@ -1,6 +1,6 @@
 [DOCUMENT]
 MID: f54b471ee6ab48f0841fdea5b91554cf
-TITLE: Kandra requirements
+TITLE: kandra requirements
 VERSION: 0.7.1
 OPTIONS:
   VIEW_STYLE: Table
@@ -70,7 +70,7 @@ TITLE: How to read this document
 
 [TEXT]
 STATEMENT: >>>
-A NEED is what a scientist wants. A REQUIREMENT is what Kandra shall do for it, with the way it is checked. The links lead to the tests and to the code. The document "Kandra architecture" says how it is built.
+A NEED is what a scientist wants. A REQUIREMENT is what kandra shall do for it, with the way it is checked. The links lead to the tests and to the code. The document "kandra architecture" says how it is built.
 
 Most requirements are kept by code. The ones in the chapter "How the AI works" are different: they have the field INSTRUCTED_IN, because they are only instructions to the AI. A test can prove that the instruction is there, but not that the AI follows it. Their results are in manual-checks.md, also the bad ones.
 <<<
@@ -892,7 +892,7 @@ STATUS: Implemented
 PRIORITY: Should
 TITLE: Hooks can be switched off
 STATEMENT: >>>
-All hooks of Kandra shall be switched off and on with one command, without touching other hooks.
+All hooks of kandra shall be switched off and on with one command, without touching other hooks.
 <<<
 VERIFICATION: >>>
 Automated.
@@ -1164,7 +1164,7 @@ The guards stop accidents. A person or a program that wants to change the data c
 UID: X-2
 TITLE: No research without the scientist
 STATEMENT: >>>
-Kandra can propose directions from the data. It does not choose one, does not follow one unasked, and submits no text. It looks into the literature to explain a result and not to survey a field.
+kandra can propose directions from the data. It does not choose one, does not follow one unasked, and submits no text. It looks into the literature to explain a result and not to survey a field.
 <<<
 
 [NON_REQUIREMENT]

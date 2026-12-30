@@ -79,7 +79,7 @@ def main():
     slim += [head(16, 338, "Weeks later")] + say(16, 352, 328, 76) + file(16, 440, 328, 76) + [head(16, 552, "What still holds")]
     for i in range(3):
         slim += card(16, 566 + i * 104, 328, 92, after[i])
-    share = ['<text x="60" y="80" style="font-size:44px;font-weight:700">Kandra</text>', '<text x="60" y="126" style="font-size:27px">A system for scientific discovery in your own data</text>',
+    share = ['<text x="60" y="80" style="font-size:44px;font-weight:700">kandra</text>', '<text x="60" y="126" style="font-size:27px">A system for scientific discovery in your own data</text>',
              '<g transform="translate(60,160) scale(1.102)">', *wide, "</g>", '<text class="s" x="60" y="606" style="font-size:15px">The study is invented. Drawn from the output of the demo.</text>']
     bad = False
     for name, text in (("main.svg", svg(980, 376, wide)), ("main-narrow.svg", svg(360, 880, slim)), ("share.svg", svg(1200, 630, share))):

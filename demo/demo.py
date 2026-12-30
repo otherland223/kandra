@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Shows Kandra without an account and without cost: python3 demo/demo.py
+"""Shows kandra without an account and without cost: python3 demo/demo.py
 
-It makes a temporary home folder with an invented greenhouse study, installs Kandra there, and plays one case: three
+It makes a temporary home folder with an invented greenhouse study, installs kandra there, and plays one case: three
 results, a review, then a decision and a changed data file that take the ground from under them. No AI runs. The messages are written
 by hand, everything else is the real output of the real scripts. The temporary folder is deleted at the end.
 

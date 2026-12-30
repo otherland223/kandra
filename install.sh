@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # @relation(R-SET-1, R-SET-2, scope=file)
-# Kandra — install for the current user. Additive and reversible (see uninstall.sh).
+# kandra — install for the current user. Additive and reversible (see uninstall.sh).
 #   bash install.sh [--dry-run] [--no-hooks]
 # --dry-run          print what would be written, change nothing
 # --no-hooks         install everything but leave hooks off (enable later: python3 ~/ledger/hooks_off.py --on)
@@ -28,7 +28,7 @@ case "$HOME" in *[[:space:]]*) echo "ABORT: the path of the home folder has a sp
 [ "$HOOKS" = 0 ] || ! grep -Eqs '"disableAllHooks"[[:space:]]*:[[:space:]]*true' "$CL/settings.json" || { echo "ABORT: disableAllHooks is on in $CL/settings.json. Turn it off or use --no-hooks; nothing changed"; exit 1; }
 python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "$CL/settings.json" 2>/dev/null || [ ! -e "$CL/settings.json" ] \
   || { echo "ABORT: $CL/settings.json is not valid JSON; nothing changed"; exit 1; }
-say "install Kandra from $SRC (claude: $(claude --version 2>/dev/null || echo 'not on PATH'); python: $(python3 --version))"
+say "install kandra from $SRC (claude: $(claude --version 2>/dev/null || echo 'not on PATH'); python: $(python3 --version))"
 
 # 2 ledger: scripts always refreshed; registers only created if absent (never overwritten)
 run mkdir -p "$LG/hooks" "$LG/state/sessions" "$LG/state/scope" "$LG/docs"
@@ -81,8 +81,8 @@ if [ "$HOOKS" = 1 ]; then run python3 "$LG/settings_merge.py" add; [ "$DRY" = 1 
 
 # 8 git (optional)
 if command -v git >/dev/null && [ "$DRY" = 0 ]; then
-  ( cd "$LG"; [ -d .git ] || git init -q; git config user.name "Kandra"; git config user.email "ledger@localhost"
-    printf 'state/\npi_prompts.csv\nbackup/\n*.log\n__pycache__/\n*.tmp\n' > .gitignore; git add -A; git commit -qm "Kandra install $TS" || true )
+  ( cd "$LG"; [ -d .git ] || git init -q; git config user.name "kandra"; git config user.email "ledger@localhost"
+    printf 'state/\npi_prompts.csv\nbackup/\n*.log\n__pycache__/\n*.tmp\n' > .gitignore; git add -A; git commit -qm "kandra install $TS" || true )
   say "git snapshot in $LG"
 elif [ "$DRY" = 0 ]; then say "git not used"; fi
 

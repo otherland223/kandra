@@ -68,13 +68,13 @@ def greeting(proj, fam, clean, vis):
     """What the scientist sees: what exists, what the AI can see, and how to change it in normal words."""
     import evidence as E
     if not proj:
-        return "Kandra is on. For your research start Claude in a project folder, for example ~/plants_light."
+        return "kandra is on. For your research start Claude in a project folder, for example ~/plants_light."
     rows, problem = E.register()
     rows = [r for r in rows if r["project"] in fam]
     new = sum(E.review(r) == "not reviewed" for r in rows)
     bad = sum(r["effective_status"] in ("withdrawn", "provisional", "not_reproduced", "broken-link") for r in rows)
     have = f"{E.plural(len(rows), 'result')} so far" + (f", {new} not reviewed" if new else "") + (f", {bad} provisional or no longer valid" if bad else "") if rows else "No results yet"
-    out = [f"Kandra, project {proj}. {have}. The list: ~/ledger/FINDINGS.md"]
+    out = [f"kandra, project {proj}. {have}. The list: ~/ledger/FINDINGS.md"]
     if problem:
         out.append("Attention: a register file is damaged, so the statuses can be wrong. Ask for help before you go on.")
     if clean:

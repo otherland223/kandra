@@ -6,7 +6,7 @@
 
 </div>
 
-Kandra has three layers. The register and the scripts are code. The hooks are code that runs at fixed moments of a session. The agents and workflows are instructions in text files. The scripts work without an AI. Loading the agents and running the hooks needs Claude Code today.
+kandra has three layers. The register and the scripts are code. The hooks are code that runs at fixed moments of a session. The agents and workflows are instructions in text files. The scripts work without an AI. Loading the agents and running the hooks needs Claude Code today.
 
 ## The register
 
@@ -101,4 +101,4 @@ The hooks look for English words. For another language add patterns to `cues` in
 
 ## More detail
 
-The [requirements](https://otherland223.github.io/kandra/requirements/) say what Kandra promises, with links to the code and the tests. The [architecture](requirements/architecture.sdoc) has the parts, two flows, where things are stored, what leaves the computer, and the reasons for six decisions. [One table](requirements/TESTS.md) shows which promise is tested where.
+The [requirements](https://otherland223.github.io/kandra/requirements/) say what kandra promises, with links to the code and the tests. The [architecture](requirements/architecture.sdoc) has the parts, two flows, where things are stored, what leaves the computer, and the reasons for six decisions. [One table](requirements/TESTS.md) shows which promise is tested where.

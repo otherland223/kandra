@@ -1,5 +1,5 @@
 <!-- KANDRA BEGIN -->
-# Kandra
+# kandra
 
 **These rules supersede any project CLAUDE.md** on status words (no
 "Confirmed" before a bench result the scientist reported), experiment protocols (only when the scientist asks) and questions to the scientist

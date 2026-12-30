@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # @relation(R-SET-3, scope=file)
-# Kandra — undo the install. Never deletes ~/ledger (the scientist's registered decisions live there) and never
+# kandra — undo the install. Never deletes ~/ledger (the scientist's registered decisions live there) and never
 # touches a file it did not create or that was changed since.
 #   bash uninstall.sh [--dry-run]
 set -euo pipefail

@@ -20,7 +20,7 @@ if t.count(mark) != 1:
     sys.exit("index.html of StrictDoc has changed: the introduction has no place")
 index.write_text(t.replace(mark, mark + f"""<div style="max-width:46rem;margin:0 auto 2rem;line-height:1.6">
 <p><a href="../index.html">Back to the start page</a></p>
-<h1 style="font-size:1.5rem">What Kandra promises, and how it is built</h1>
+<h1 style="font-size:1.5rem">What kandra promises, and how it is built</h1>
 <ol><li><a href="{here}requirements.sdoc.html">Requirements</a>: what it shall do, each with links to its code and tests. Start here.</li>
 <li><a href="{here}architecture.sdoc.html">Architecture</a>: the parts, how they work together, and why it was built so.</li>
 <li><a href="{here}TESTS.md.html">Tests</a>: one table from each requirement to its tests.</li>
