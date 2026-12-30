@@ -40,7 +40,7 @@ python3 demo/demo.py
 
 It installs Kandra into a temporary folder, plays the story of the picture above with the real scripts, and deletes the folder.
 
-To use it with your own data you also need [Claude Code](https://code.claude.com/docs) and an account for it.
+To use it with your own data you also need [Claude Code](https://code.claude.com/docs) and an account for it. Start it once before you install Kandra.
 
 ```bash
 bash install.sh --dry-run    # shows what would be written
