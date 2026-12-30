@@ -2,11 +2,11 @@
 
 <div align="center">
 
-<img src="img/architecture.svg" alt="The scientist writes to Claude Code. Claude Code reads the instructions, starts the hooks at fixed moments and runs the scripts. Hooks and scripts use the register. The scripts also use the data store and write the backup to another disk." width="980">
+<img src="img/architecture.svg" alt="The scientist writes to the AI program. It reads the instructions, starts the hooks at fixed moments and runs the scripts. Hooks and scripts use the register. The scripts also use the data store and write the backup to another disk." width="980">
 
 </div>
 
-Kandra has three layers. The register and the scripts are code. The hooks are code that runs at fixed moments of a Claude Code session. The agents and workflows are instructions in text files.
+Kandra has three layers. The register and the scripts are code. The hooks are code that runs at fixed moments of a session. The agents and workflows are instructions in text files. The scripts work without an AI. Loading the agents and running the hooks needs Claude Code today.
 
 ## The register
 
@@ -31,11 +31,23 @@ The register only knows links that were written down. A result that is registere
 | Agent | Does | Does not |
 |---|---|---|
 | data engineer | finds, checks and cleans data, shows how it understood a definition | statistics |
-| explorer | looks for anything unusual when there is no question yet | claim that it is true |
+| explorer | looks for signals, exceptions and missing effects when there is no question yet | claim that they are true |
 | analyst | runs the test that could disprove the idea first, then the analysis | interpret |
 | discovery | explains a result, always with other possible explanations | statistics |
 | critic | recalculates one number, looks for the strongest other explanation, gives a verdict | get told what was hoped for |
 | documenter | writes the finding with figures, limits and history | change a judgment |
+
+The main conversation plans, hands out the work and talks to the scientist. This was once a seventh agent.
+
+## Exploring, when there is no question yet
+
+1. Each data type is described: groups, replicates, gaps, odd samples. Every problem goes along as a caveat.
+2. Each one is scanned alone, then all of them together: what predicts what, where they agree, and where they contradict each other.
+3. Two searches are required: the exceptions (small groups, cases that break a rule) and what is missing (effects that should be there).
+4. The candidates get a score with its five parts shown. When four of the first five come from one data type, another one is moved up.
+5. The discovery agent notes for each what is already known. The scientist sees at most five and chooses. The others are kept for later.
+
+Nothing of this is a result. Each direction then takes the path of a question.
 
 ## One question from start to end
 
@@ -44,6 +56,23 @@ The register only knows links that were written down. A result that is registere
 3. What would disprove the idea is fixed in a file before the analysis.
 4. The analyst works, and the critic reviews. The critic answers with accept, revise or reject. After three rounds on one step the scientist gets the last version, marked as provisional, and decides.
 5. The scientist gets the answer with the verdict and the main objection.
+6. Several accepted results are compared. Do they support each other independently, and what do they show only together? The critic reviews this too.
+7. What the scientist keeps becomes a finding: a folder with a readable page, figures, tables, scripts and history.
+
+## Arcs
+
+An arc is one line of research, made of questions that follow from each other. Before it counts as finished, a checklist asks if every dataset was used, if the subgroups were looked at, and which signals were left aside. A new arc begins with a search that does not read the earlier interpretations and moves known results down. At least half of its plan has to come from the data and not from the earlier model. The AI is told that only the scientist starts or ends an arc.
+
+## From results to a paper
+
+1. A list shows each result that could go in, with its status. Withdrawn ones stay out. The scientist decides about those that were not reviewed.
+2. The outline names the results that carry each section.
+3. Figures with several panels are put together from the figures of the findings.
+4. In the text every sentence with a result carries its id. References are only sources that were opened.
+5. `ledger_query.py --cited-in draft_v1.md` lists the status of each cited result, and sentences in Abstract and Results that have a number but no id. It does not find every one. The critic reads the draft too.
+6. The draft is registered. When a cited result falls later, the next `ledger_check.py` puts the draft on the start card. A new version replaces the old one with `--replaces`.
+
+The scientist checks the text and submits it. This workflow is new and was not tried with a real paper yet.
 
 ## What the AI can see
 
@@ -56,7 +85,7 @@ The scientist decides it, and reads the present state at the start of each sessi
 | "always show them in this folder" | the same, until it is switched off |
 | "start fresh, without earlier results" | data, decisions and earlier methods. The results of this project are hidden too |
 
-In the normal permission mode Claude Code asks before the AI changes it, so the AI cannot decide it alone. In a mode without questions nothing stops it. The same by hand, typed into Claude Code: `! python3 ~/ledger/scope.py on`, `off`, `clean`, `clean off` or `status`.
+In the normal permission mode the program asks before the AI changes it, so the AI cannot decide it alone. In a mode without questions nothing stops it. The same by hand, typed into the session: `! python3 ~/ledger/scope.py on`, `off`, `clean`, `clean off` or `status`.
 
 ## The hooks
 

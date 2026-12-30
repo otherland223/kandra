@@ -199,10 +199,14 @@ def experiment(a):
 
 def output(a):
     refuse_unknown(a.cites)
+    old = [x.strip() for x in re.split(r"[;,]", a.replaces or "") if x.strip()]
+    unknown = set(old) - {r["output_id"] for r in C.read_csv("outputs.csv")}
+    if unknown:
+        sys.exit(f"unknown output {', '.join(sorted(unknown))}. Nothing was written.")
     fields = C.S.OUTPUTS
-    row = {"type": a.type, "title": a.title, "file": a.file,
+    row = {"type": a.type, "title": a.title, "file": os.path.abspath(os.path.expanduser(a.file)),
                                            "date": C.now()[:10], "status": a.status, "cites_findings": a.cites or "",
-           "extraction": "claude"}
+           "extraction": "claude", "notes": " ".join(f"replaces {x}" for x in old)}
     out = C.append_rows("outputs.csv", fields, [], make=lambda rows: [dict(row, output_id=C.next_id(rows, "output_id", "O", width=2))])
     print(out[0]["output_id"])
 
@@ -234,7 +238,7 @@ def main():
     e.add_argument("--notes")
     o = sp.add_parser("output")
     o.add_argument("--type", required=True); o.add_argument("--title", required=True); o.add_argument("--file", required=True)
-    o.add_argument("--cites"); o.add_argument("--status", default="draft")
+    o.add_argument("--cites"); o.add_argument("--status", default="draft"); o.add_argument("--replaces", help="ids of older versions, which are then no longer watched")
     a = ap.parse_args()
     {"result": result, "status": status, "decision": decision, "experiment": experiment, "output": output}[a.cmd](a)
 

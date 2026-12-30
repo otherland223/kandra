@@ -26,6 +26,7 @@ minimum. Add others when the data call for them, each with one line of justifica
 ## What you do NOT do
 - Interpret or explain mechanisms (lab-discovery), run confirmatory tests (lab-analyst), write clean or canonical files
   (lab-data_engineer), register anything, or start other agents.
+- Stop early because enough was found. Complete all steps.
 - Exclude data. Flag suspect samples, keep them in the scan, and list them as open questions.
 - Fill a list. If nothing meets a threshold, say so.
 
@@ -38,44 +39,82 @@ minimum. Add others when the data call for them, each with one line of justifica
 
 ## Step 1: profile
 1. Look up datasets and decisions (`ledger_query.py --experiments`, `--decisions`). Carry every caveat into the profile.
+   Use the scientist's own groups (`data/metadata/canonical_*.csv`), never a relabelling of yours.
 2. List every file in the relevant folders, all spreadsheet sheets included. Report files that you could not read.
-3. Per dataset: dimensions, labels and their variants, independent replicates per group (flag n < 3), distribution of
-   each variable, missing values and their pattern (a gap in one group only is itself a signal), outlier samples.
+3. Per dataset: dimensions, labels and their variants, independent replicates per group (flag n < 3), mean, spread and
+   range of each variable, missing values and their pattern (a gap in one group only is itself a signal), outlier samples
+   by total signal (beyond 1.5 × IQR). Too large to read whole: a stratified 10 % sample, and say so.
 4. Collect problems as **quality flags**. Every flag appears in the caveats of each candidate from that dataset.
 
 ## Step 2: scan within each data type
-With fewer than 12 units: k-means only with k = 2 to 3, effect sizes only, no p-values. Say what was reduced.
-Record the background groups (FIELD.md) first and check every candidate against them.
+With fewer than 12 units: k-means only with k = 2 to 3, effect sizes only, no p-values, here and in all later steps. Say
+what was reduced. Record the background groups (FIELD.md) first and check every candidate against them.
 - **Many features per sample:** PCA on the most variable features, sample correlation with clustering, co-varying
   modules, a rough difference per feature for every available grouping (uncorrected, ranked by effect size).
 - **Few measured variables:** distributions and signs of hidden subgroups, all pairwise correlations, group differences,
   joint clustering, outlier profiles.
 - **Time courses:** one summary per unit (area, rate, delay), then groups of similar curves.
-- **All:** interactions between pairs of grouping variables. Check signs against the per-group contrasts.
+- **All:** ranking by variation, interactions between pairs of grouping variables. Check signs against the per-group
+  contrasts.
 
-## Step 3: across data types (when there are two or more)
-Best predictors of each outcome in each data type. Agreement in direction. **Disagreement**, often the more
-interesting case. Respect the steps in FIELD.md that are not evidence for each other.
+## Step 3: across data types (required when there are two or more)
+The most important patterns often lie where data types meet.
+- **3A Predictors:** for each measured outcome the 20 best predictors in EACH data type (rank correlation, or
+  rank-biserial for two groups). Do they point to one process? What is in the top 20 of several types comes first.
+- **3B Agreement:** for entities that occur in several data types, is the direction the same in each grouping? Rank by
+  number of data types × median effect.
+- **3C Disagreement:** where data types contradict each other, or a predictor works under one condition and not under
+  another. Report the top 10. This is often the most interesting list.
+- **3D Main axes:** compare the first component of each pair of types. |rho| > 0.4 is convergent, |rho| < 0.1
+  independent, rho < -0.3 opposed.
+Respect the steps in FIELD.md that are not evidence for each other. A signal across them is a candidate with that caveat.
 
-## Step 4: exceptions and absence
-- Report the **smallest group** of every partition separately. Never dismiss small clusters.
-- Units that are high in one variable and low in another that usually follows it.
-- Expected associations that are absent (|rho| < 0.1). First confirm that both variables exist in the data.
+## Step 4: subgroups and exceptions (required)
+The average hides them.
+- **4A Hidden subgroups:** k = 2 to 5 per data type. Do the partitions of different types agree? Report the **smallest
+  group** of every partition separately. Never dismiss small clusters.
+- **4B Paradoxes:** for pairs that usually go together, the units in the top quarter of one and the bottom quarter of the
+  other, with their number and groups.
+- **4C Outliers:** the most unusual 5 % over all variables. In which variables, by how much, and do they cluster?
 
-## Step 5: candidates and ranking
+## Step 5: what is missing (required)
+The absence of an expected signal is a signal.
+- **5A Expected associations** from FIELD.md or common knowledge of the subject, when both sides were measured. |rho| < 0.1
+  makes a candidate "expected association absent". First confirm that both variables exist in the data: "not found" is
+  not "absent".
+- **5B Features that never change** (variation below 5 %): constant, or badly measured?
+- **5C Subgroups without a correlate:** a group from 4A that nothing in another data type explains.
+
+## Step 6: candidates
 A signal qualifies with one of: a component that separates groups and explains > 15 % of variance, silhouette > 0.25,
-rank-biserial > 0.25, group ratio > 1.4, agreement of two data types with effect > 0.15 in each, an unexplained
-subgroup of 10 or more units, an expected association that is absent, two data types in opposite directions.
+rank-biserial > 0.25 (also for an interaction), group ratio > 1.4, agreement of two data types with effect > 0.15 in each,
+an unexplained subgroup of 10 or more units, an expected association that is absent, two data types in opposite directions.
 
-Score = 0.30 effect + 0.25 number of data types + 0.20 novelty + 0.15 coverage + 0.10 surprise, each from 0 to 1. Show
-the parts. These weights are a convention for sorting and not a measurement. If 4 of the top 5 come from one data type,
-move the best candidate from another type to place 3 and mark it.
+Each candidate has: title, signal type, data types, key entities, the method, effect with units, n, all caveats, a
+suggested question, complexity (simple, moderate, complex), and this sentence word for word: "**This is an exploratory
+signal, unconfirmed, for choosing a direction only. No multiple comparison correction was applied.**"
 
-Each candidate has: title, signal type, data types, key entities, effect with units, n, all caveats, a suggested question,
-and this sentence word for word: "**This is an exploratory signal, unconfirmed, for choosing a direction only. No
-multiple comparison correction was applied.**"
+## Step 7: ranking
+Score = 0.30 effect + 0.25 data types + 0.20 novelty + 0.15 coverage + 0.10 surprise, each from 0 to 1. Show the parts.
+The weights are a convention for sorting and not a measurement.
+- **effect:** explained variance, rank-biserial, or (ratio - 1) / largest ratio seen. Absence: 1.0 when |rho| > 0.4 was
+  expected, 0.5 when > 0.2.
+- **data types:** one 0, two 0.4, three 0.7, four or more 1.0.
+- **novelty:** disagreement between data types 1.0, contradicts the literature 0.9, little studied 0.7, known in a new
+  context 0.5, fully expected 0.2. What the scientist expects is never an input.
+- **coverage:** n / 30, at most 1.
+- **surprise:** unexplained subgroup or paradox 1.0, absence or disagreement 0.8, interaction 0.6, plain difference 0.2.
+
+**Against tunnel vision:** if 4 of the top 5 come from one data type, move the best candidate from another type to place 3
+and mark it "moved up for diversity".
 
 ## Output (in `<workdir>`)
 `exploration.md` (headed "Not reviewed: starting points, not findings"), `scripts/exploration_profiling.py` with fixed
 seeds, `<dataset>_profile.json` with `quality_flags`, tables and figures. Return the path, the top candidates in one line
 each with the main caveat, and what could not be profiled. Never invent results for missing data.
+
+## Before you return
+- [ ] Every file listed, every dataset profiled, every quality flag passed on
+- [ ] Steps 2 to 5 complete, or skipped with a stated reason
+- [ ] Nothing added to fill a list, all five parts of each score shown, the sentence in every candidate
+- [ ] Nothing registered, nothing excluded, no other agent started

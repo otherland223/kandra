@@ -1,7 +1,7 @@
 [DOCUMENT]
 MID: f54b471ee6ab48f0841fdea5b91554cf
 TITLE: Kandra requirements
-VERSION: 0.6.0
+VERSION: 0.7.0
 OPTIONS:
   VIEW_STYLE: Table
   NODE_IN_TOC: True
@@ -136,6 +136,13 @@ STATEMENT: >>>
 A scientist of another subject can adapt it without changing code.
 <<<
 
+[NEED]
+UID: N-9
+TITLE: From data to a paper
+STATEMENT: >>>
+A scientist comes from a dataset, with or without a question, to findings that hold and to a text about them.
+<<<
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -267,6 +274,21 @@ RELATIONS:
   VALUE: N-1
 
 [REQUIREMENT]
+UID: R-OUT-1
+STATUS: Implemented
+PRIORITY: Must
+TITLE: A draft is checked
+STATEMENT: >>>
+For a draft, a command shall list the status of each cited result, and sentences of Abstract and Results that have a number but no result id. It shall fail when a cited result is unknown, withdrawn, rejected, superseded or not reproduced, when its script is missing, or when no result is cited.
+<<<
+VERIFICATION: >>>
+Automated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-9
+
+[REQUIREMENT]
 UID: R-REG-9
 STATUS: Implemented
 PRIORITY: Should
@@ -295,6 +317,21 @@ Automated.
 RELATIONS:
 - TYPE: Parent
   VALUE: N-1
+
+[REQUIREMENT]
+UID: R-REG-12
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Installed versions
+STATEMENT: >>>
+A command shall note the installed Python packages and chosen programs with their versions and the date.
+<<<
+VERIFICATION: >>>
+Automated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-7
 
 [REQUIREMENT]
 UID: R-REG-11
@@ -929,6 +966,70 @@ RELATIONS:
 - TYPE: Parent
   VALUE: N-8
 
+[REQUIREMENT]
+UID: R-AI-7
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Explore without a question
+STATEMENT: >>>
+When there is no question yet, the AI shall scan each data type and all of them together, search for exceptions and for missing effects, and show the scientist at most five directions that are marked as not reviewed.
+<<<
+INSTRUCTED_IN: claude/agents/lab-explorer.md: ## Step 5: what is missing (required)
+VERIFICATION: >>>
+By hand. Not checked yet.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-9
+
+[REQUIREMENT]
+UID: R-AI-8
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Arcs
+STATEMENT: >>>
+The AI shall go through a checklist before it calls an arc finished, and shall start a new arc only when the scientist wants it.
+<<<
+INSTRUCTED_IN: claude/skills/research-question/SKILL.md: Only the scientist starts or ends one.
+VERIFICATION: >>>
+By hand. Not checked yet.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-9
+
+[REQUIREMENT]
+UID: R-AI-9
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Results together
+STATEMENT: >>>
+The AI shall count results from different data as support for each other only with a written reason why they are independent, and shall list the results that do not fit.
+<<<
+INSTRUCTED_IN: claude/agents/lab-discovery.md: **Dissenting signals (required):**
+VERIFICATION: >>>
+By hand. Not checked yet.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-9
+
+[REQUIREMENT]
+UID: R-AI-10
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Write a text from results
+STATEMENT: >>>
+The AI shall write a talk, poster or paper from an agreed outline and registered results, with the id at each result, and without invented references.
+<<<
+INSTRUCTED_IN: claude/skills/write-up/SKILL.md: Never invent one.
+VERIFICATION: >>>
+By hand. Not checked yet.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-9
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -1025,9 +1126,9 @@ The guards stop accidents. A person or a program that wants to change the data c
 
 [NON_REQUIREMENT]
 UID: X-2
-TITLE: No discoveries by itself
+TITLE: No research without the scientist
 STATEMENT: >>>
-Kandra works on the questions of a scientist. It does not invent research questions. It looks into the literature only to explain a result.
+Kandra can propose directions from the data. It does not choose one, does not follow one unasked, and submits no text. It looks into the literature to explain a result and not to survey a field.
 <<<
 
 [NON_REQUIREMENT]

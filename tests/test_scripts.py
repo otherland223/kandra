@@ -104,6 +104,49 @@ class Scripts(T.Base):
         self.assertNotIn("deny", self.hook("scope_guard.py", clean_log=False, tool_name="Read", tool_input={"file_path": os.path.join(self.root, "P3", "x.md")}))
         self.assertIn("scope_guard.py", self.text(self.led, "hook_errors.log")); self.assertIn("logged an error", self.hook("session_card.py", clean_log=False, source="resume"))
 
+    def check_draft(self, text):
+        r = subprocess.run([sys.executable, os.path.join(self.led, "ledger_query.py"), "--cited-in", self.file("reports/d.md", self.proj, text=text)],
+                           capture_output=True, text=True, env=self.env(), cwd=self.proj)
+        self.assertEqual(r.stderr, ""); return r.returncode, r.stdout
+
+    def test_a_draft_is_checked(self):  # R-OUT-1
+        good, new, bad = (self.result("f", claim=c) for c in ("SECRET a", "SECRET b", "SECRET c"))
+        self.add("status", "--id", good, "--status", "critic_accepted"); self.add("status", "--id", bad, "--status", "withdrawn")
+        code, out = self.check_draft(f"# T\n## Abstract\nTaller by 20 % [{good}].\n## 3. Results\n### 3.1 Height\nMore [{new}] and less [{bad}].\n\nIt was 14 cm.\nSee Figure 2.\n## Methods\n12 pots.\n")
+        self.assertEqual(code, 1); self.assertNotIn("SECRET", out)
+        self.assertRegex(out, rf"take out:\n  {bad}  withdrawn  \(line 6\)\nmark or review:\n  {new}  not reviewed  \(line 6\)\nfine:\n  {good}  critic-reviewed  \(line 3\)")
+        self.assertIn("a number but no id, line 8\n", out)
+        for text, code in ((f"## Results\nTaller [{good}].\n", 0), ("## Results\nTaller.\n", 1), ("## Results\nTaller [R-9999].\n", 1),
+                           (f"## Results\nTaller [{good} to {good}].\n", 1), (f"## Changes from v1\nRemoved [{bad}].\n## Results\nTaller [{good}].\n", 0),
+                           (f"## Results\n### Taller [{bad}]\nYes [{good}].\n", 1)):
+            self.assertEqual(self.check_draft(text)[0], code, text)
+
+    def test_numbers_without_an_id_are_found(self):  # R-OUT-1
+        g = self.result("f"); self.add("status", "--id", g, "--status", "critic_accepted"); end = f"\n\nTaller [{g}].\n"
+        for text, line in ((f"## Results\nTaller by 20 % [{g}]. Also 35 % heavier.\n", 2), ("# Results\n## Height\nIt was 15 cm." + end, 3), ("# T\n### Results\nIt was 15 cm." + end, 3),
+                           ("**Results**\n\nIt was 15 cm." + end, 3), ("Results\n=====\nIt was 15 cm." + end, 3), ("## **Abstract**\nIt was 15 cm." + end, 2), ("## III. Results\nIt was 15 cm." + end, 2),
+                           ("## Key results\nIt was 15 cm." + end, 2), ("\\section{Results}\nIt was 15 cm." + end, 2), ("## Results\n### Plants grew 20 % taller" + end, 2), ("## Results\n- It was 15 cm." + end, 2)):
+            self.assertIn(f"a number but no id, line {line}\n", self.check_draft(text)[1], text)
+        for text in (f"## Results\nTaller by 20 %\nthan before [{g}].\n", f"## Results\nTaller by 20 %. [{g}]\n", "## Results\nSee Figures 2 and 3. See Fig. 2, 3." + end, "## Results\n![Figure 1](figs/fig1.png)" + end,
+                     "## Results\n<!-- 14 -->" + end, "## Results\n```\n14\n```" + end, "## Results\nx" + end + "## Methods\n12 pots.\n"):
+            self.assertNotIn("a number", self.check_draft(text)[1], text)
+        self.assertIn("No section Abstract or Results", self.check_draft(end)[1])
+
+    def test_a_new_version_replaces_the_old_one(self):  # R-REG-8
+        bad = self.result("f"); o = self.add("output", "--type", "manuscript", "--title", "my paper", "--file", "reports/m/draft_v1.md", "--cites", bad).strip()
+        self.add("status", "--id", bad, "--status", "withdrawn"); self.run_(script="ledger_check.py")
+        self.assertIn("my paper", self.text(self.led, "OVERVIEW_P1.txt"), "the start card names it, also after a path without the project")
+        self.assertIn("unknown output O77", self.add("output", "--type", "manuscript", "--title", "v2", "--file", "x", "--replaces", "O77", ok=False))
+        self.add("output", "--type", "manuscript", "--title", "v2", "--file", "reports/m/draft_v2.md", "--replaces", o)
+        self.assertIn("outputs at risk=0", self.run_(script="ledger_check.py"))
+
+    def test_installed_versions(self):  # R-REG-12
+        self.config(version_commands=["git --version", "no-such-program --version", "", 5, "a \"b"])
+        t = self.text(self.run_(script="env_snapshot.py").strip())
+        self.assertIn(sys.version.split()[0], t); self.assertIn("git version", t); self.assertIn("not available: FileNotFoundError", t)
+
+        self.config(version_commands="git --version"); self.assertIn("git version", self.text(self.run_(script="env_snapshot.py").strip()))
+
     def test_the_scientist_is_greeted(self):  # R-SES-5
         start = lambda **kw: (self.hook("session_card.py", **dict({"source": "startup"}, **kw)), self.greeting)[1]
         self.assertIn("project P1. No results yet", start()); self.assertIn("other projects are hidden", self.greeting)

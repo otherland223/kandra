@@ -173,8 +173,11 @@ def result_phrased(decisions):
 
 def outputs_at_risk(ledger, eff):
     by_origin = {fid_of(r): r for r in eff.values() if fid_of(r)}
-    risky = []
-    for o in C.read_csv("outputs.csv", ledger):
+    risky, outputs = [], C.read_csv("outputs.csv", ledger)
+    replaced = {x for o in outputs for x in re.findall(r"\breplaces (O\d+)", o.get("notes") or "")}
+    for o in outputs:
+        if o.get("output_id") in replaced:
+            continue
         bad = []
         for c in split(o.get("cites_findings")):
             r = eff.get(c) or by_origin.get(c)

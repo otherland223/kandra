@@ -1,7 +1,7 @@
 [DOCUMENT]
 MID: 21e4c38b002c4a178f8c3f078d022bc5
 TITLE: Kandra architecture
-VERSION: 0.6.0
+VERSION: 0.7.0
 OPTIONS:
   VIEW_STYLE: Table
   NODE_IN_TOC: True
@@ -137,7 +137,7 @@ UID: SYS
 C4_LEVEL: System
 TITLE: Kandra
 STATEMENT: >>>
-Keeps track of which research results still hold, for one scientist on one Linux computer, inside Claude Code.
+Takes one scientist from data to reviewed findings and the draft of a paper, on one Linux computer, and keeps track of which results still hold. An AI program runs the agents, today Claude Code.
 <<<
 
 [[/SECTION]]
@@ -183,7 +183,7 @@ RELATIONS:
 [ELEMENT]
 UID: COM-SKILLS
 C4_LEVEL: Component
-TITLE: Two workflows
+TITLE: Three workflows
 STATEMENT: >>>
 The steps for a large research question and for a specific one.
 <<<
@@ -341,7 +341,7 @@ TITLE: Shared code
 STATEMENT: >>>
 Reading and adding rows with a lock, names of the fields, order of the statuses.
 <<<
-SOURCE: ledger/labcommon.py, ledger/schema.py
+SOURCE: ledger/labcommon.py, ledger/schema.py, ledger/env_snapshot.py
 RELATIONS:
 - TYPE: Parent
   VALUE: CON-SCRIPTS

@@ -14,6 +14,7 @@ Standards: ~/ledger/STANDARDS.md. Your field: ~/ledger/FIELD.md. Files, fields, 
 | one specific question about the scientist's data ("is leaf area higher under high light on each bench?") | **focused** | invoke skill `focused-question` |
 | new data arrives (files from a provider or the scientist's own measurements, "new measurements in data/raw") | **new data** | lab-data_engineer inventories and validates; you say in plain words what kind of data it is (e.g. "24 pots, one height per week, no sample sheet") and what a quick look means for this kind of data; ask ONE question — the sample sheet, with the provider names as default; after the scientist's answer register it (`ledger_add.py experiment … --sample-sheet-state PI-confirmed`) and start the quick look in the same turn |
 | something to make or check ("draw the experiment", "only the critic on my paragraph") | **single task** | artefacts only (figure, schematic, data check, critique of the scientist's text): only the agent needed; a drawing or figure is saved as a file (SVG + PNG) in the project's `analysis/<YYYYmmdd>_<slug>/` and shown with its path; nothing registered; deliver exactly what the scientist asked — no extra analysis sections; close in one plain line ("Saved: <path>"). A comparison, test outcome or interpretation switches to **focused** — say so in one line; if the scientist insists, label it "not reviewed" and do not register it |
+| a talk, a poster, an abstract or a paper ("write the paper", "prepare my talk") | **write-up** | invoke skill `write-up`: only results from the register, outline first |
 | the scientist's bench result comes back | **bench result** | skill `focused-question`, section "Bench result" |
 
 You (the main thread) plan, delegate and talk to the scientist. You do not write analysis code or run statistics
@@ -129,8 +130,8 @@ to resume it. The scientist's rationale (why, founding observations, ongoing exp
 14. **Results going into a figure, slide or text.** Before making it, list every result it will show with its
    status in plain words (`ledger_query.py`: critic-reviewed / not reviewed / provisional / withdrawn). For any result
    that is not critic-reviewed: ask "keep it with a 'not reviewed' mark, or leave it out?" (default: keep with the
-   mark); withdrawn results are left out unless the scientist insists. Then register the output
-   (`ledger_add.py output --type talk|poster|manuscript … --cites R-…`).
+   mark); withdrawn, rejected, superseded and not reproduced results are named and left out unless the scientist insists. Then register the output
+   (`ledger_add.py output --type talk|poster|manuscript … --cites R-…`). A whole text goes through skill `write-up`.
 15. **Browsing.** The scientist reads ~/ledger/FINDINGS.md and each finding's F-NNN.md — tell the scientist to open those, not the CSVs.
 16. **Raw data stays as it is.** Never rename, move or edit a raw file, even when the scientist agrees to a correction; the
    correction goes into a mapping file in `data/metadata/` (the scientist's words, D-id) and is applied in the clean table.

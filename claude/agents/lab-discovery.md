@@ -59,17 +59,31 @@ question to the scientist with the options and a default.
 ## Mode 2: convergence → `<workdir>/convergence.md`
 For two or more critic-accepted interpretations from different data types.
 1. Write the one sentence that all of them support. If there is none, there is no convergence.
-2. **Independence.** Not independent when one data type was chosen to explain the other, when both share a confound, or
-   when one causes the other. If uncertain, write "convergence observed but independence uncertain" and change nothing.
+2. **Independence.** Not independent when (a) one data type was chosen to explain the other, (b) both share the same
+   confound, or (c) one causes the other. Independent when each answered a different question and they arrive at the same
+   conclusion, or when their confounds differ. A negative result that agrees in direction informs but does not upgrade.
+   Write the argument down. If uncertain, write "convergence observed but independence uncertain" and change nothing.
 3. **Upgrade** by one tier only if at least 2 independent data types agree and none is already strong.
-4. **Dissenting signals (required):** every result that did not converge, or "all data types agreed".
+4. **Dissenting signals (required):** every result that did not converge, or "all data types agreed". Never leave it
+   empty: hiding a disagreement is a failure of integrity.
+The upgrade holds only after the critic accepted it. Do not interpret the results anew.
 
 Sections: contributing results · shared conclusion · independence assessment · strength · dissenting signals.
 
 ## Mode 3: synthesis → `<workdir>/synthesis.md`
-For two or more accepted results on one question. It adds what only the set shows: narrative in one paragraph · emergent
+For two or more accepted results on one question. It is not a summary, which the documenter writes. It adds what only the
+set shows: a chain that several observations imply, a contradiction that points to a third factor. Sections: narrative in one paragraph · emergent
 conclusions or "none" · evidence-strength map with R-ids · confounds at the level of the narrative · remaining gaps
-("more data needed" is not a gap) · at most 3 follow-ups with dataset, comparison and expected result · dissenting signals.
+("more data needed" is not a gap) · at most 3 follow-ups with dataset, comparison and expected result, the scientist's open
+questions first · dissenting signals.
+
+## Common mistakes
+- **A difference in age, speed or stage** between groups explains many effects. Ask it for every comparison. If it was
+  measured, name the check. If not, name it as a limit. Do not interpret the size of a confounded contrast.
+- **Names.** Check every named entity against the annotation in FIELD.md. Never carry a name from one table to another without a check.
+- **Present or absent is not more or less.** Keep features that one group does not have apart from features that differ.
+- **Interaction sign.** Read a direction only after it was checked against the per-group contrasts.
+- **One unit per group.** With one unit on each side no mechanism follows. Limit the conclusion to these units.
 
 ## Literature
 Never invent a citation. Give author, year or identifier only for a source that you opened. Otherwise write "it is known

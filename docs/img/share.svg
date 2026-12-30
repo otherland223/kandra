@@ -55,7 +55,7 @@
 <desc id="desc">Three reviewed results. After a decision of the scientist and a changed data file, one is withdrawn and two are provisional.</desc>
 <rect class="bg" x="0" y="0" width="1200" height="630" rx="12"/>
 <text x="60" y="80" style="font-size:44px;font-weight:700">Kandra</text>
-<text x="60" y="126" style="font-size:27px">A research assistant for Claude Code that remembers which results still hold</text>
+<text x="60" y="126" style="font-size:27px">A system for scientific discovery in your own data</text>
 <g transform="translate(60,160) scale(1.102)">
 <text class="h1" x="20" y="36">In March</text>
 <text class="h1" x="345" y="36">Weeks later</text>

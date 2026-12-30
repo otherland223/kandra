@@ -21,7 +21,7 @@ check "project folders unchanged" "diff -r --exclude=.claude --exclude=ledger --
 check "settings of the user kept" "python3 -c \"import json; d = json.load(open('$C/settings.json')); assert d['model'] == 'opus' and d['cleanupPeriodDays'] == 3650 and 'Bash(ls:*)' in d['permissions']['allow'] and 'own-hook' in str(d['hooks']['Stop']) and 'PreToolUse' in d['hooks']\""  # R-SET-2
 check "CLAUDE.md text kept, one block added" "grep -q 'keep me' '$C/CLAUDE.md' && [ \$(grep -c 'KANDRA BEGIN' '$C/CLAUDE.md') = 1 ]"  # R-SET-2
 check "data store made" "[ -d '$HOME/shared_data/raw' ] && [ -d '$HOME/shared_data/provider' ] && [ -d '$HOME/shared_data/external' ]"  # R-DATA-1
-check "6 agents, 2 skills" "[ \$(ls '$C/agents' | grep -c '^lab-') = 6 ] && [ \$(ls '$C/skills' | wc -l) = 2 ]"  # R-AI-5
+check "6 agents, 3 skills" "[ \$(ls '$C/agents' | grep -c '^lab-') = 6 ] && [ \$(ls '$C/skills' | wc -l) = 3 ]"  # R-AI-5
 echo "own field" > "$L/FIELD.md"; (cd "$HOME/plants_light" && python3 "$L/ledger_add.py" decision --quote "bench 2 is out" --effect excluded > /dev/null)
 cp "$C/settings.json" "$W/s1"; cp "$C/CLAUDE.md" "$W/c1"; cp "$L/decisions.csv" "$W/d1"
 bash "$SYS/install.sh" > "$W/install2.log" 2>&1

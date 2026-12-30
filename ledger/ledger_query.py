@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Requirements: R-REG-10, R-REV-4, R-SEE-1, R-SEE-3
+# Requirements: R-REG-10, R-REV-4, R-SEE-1, R-SEE-3, R-OUT-1
 """Look up results in the register, filtered to the current project unless cross-project visibility is on.
 
   ledger_query.py [--project P] [--status S] [--text WORDS] [--all-projects]
@@ -7,12 +7,14 @@
 Project defaults to the project of the current folder. Other projects' results are shown only with
 --all-projects AND visibility switched on (scope.py on), because they are hidden by default.
 The scientist's decisions and dataset caveats are never hidden: use --decisions or --experiments.
+--cited-in FILE checks a draft: the status of each result it cites, never a claim. Exit code 1 when one must go.
 Methods are not findings: --methods [--all-projects] lists ids, status and scripts of earlier analyses, never what they found.
 """
 import argparse, glob, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import labcommon as C
 import ledger_check as K
+import schema as S
 import scope
 
 
@@ -59,6 +61,96 @@ def methods(words, projects, clean):
           f"No method found in {', '.join(projects)}" + (" with these words: run it again without --text." if words else ". Say where you looked in plan.json 'existing_methods'."))
 
 
+HEADING = re.compile(r"\s*(#{1,6})\s+(.*?)\s*#*$|\s*\\((?:sub)*)section\*?\{(.*)\}\s*$|\s*(?:\*\*|__)([^*_]+)(?:\*\*|__):?\s*$")
+WATCHED = re.compile(r"(?:(?:key|main)\s+)?(?:abstract|results?|findings|summary)\b")
+FIGREF = re.compile(r"(?i)\b(?:fig(?:ure)?s?|tables?|sections?)\b\.?\s*[a-z]?\d+[a-z]?(?:\s*(?:,|and|to|-|&)\s*[a-z]?\d+[a-z]?(?=[\s.,;)\]]|$))*")
+IDS = re.compile(r"\bR-\d{4,}\b|(?<![\w.-])[\w.-]+:F-\d+\b")
+
+
+def pieces(text):
+    """(line, kind, text) of a draft: headings with their level, and sentences. Code blocks, comments and links to files are left out."""
+    text = re.sub(r"<!--.*?-->|^\s*(```|~~~).*?^\s*\1[^\n]*$", lambda m: "\n" * m[0].count("\n"), text, flags=re.S | re.M)
+    text = re.sub(r"!\[[^\]]*\]\([^)]*\)|(?<=\])\([^)\n]*\)", "", text)
+    lines, para = text.split("\n"), []
+
+    def sentences():
+        if not para:
+            return
+        first, body = para[0][0], "\n".join(x for _, x in para)
+        para.clear()
+        cuts = [0] if body.lstrip().startswith("|") else [0] + [m.end() for m in re.finditer(
+            r"(?<!\bvs)(?<!\bca)(?<!\bcf)(?<!\bal)(?<!e\.g)(?<!i\.e)(?<!\bfig)(?<!\bFig)(?<!\bno)(?<!approx)[.!?][)\"']?\s+(?!\[?(?:R-\d|[\w.-]+:F-\d))", body)]
+        for a, b in zip(cuts, cuts[1:] + [len(body)]):
+            if body[a:b].strip():
+                yield first + body.count("\n", 0, a), 0, body[a:b]
+    n = 0
+    while n < len(lines):
+        line = lines[n]; n += 1
+        h = HEADING.match(line)
+        under = n < len(lines) and line.strip() and not para and re.match(r"\s*(=+|-{3,})\s*$", lines[n])
+        if h or under:
+            yield from sentences()
+            level = 1 if under and "=" in lines[n] else 2 if under else len(h[1]) if h[1] else 1 + len(h[3]) // 3 if h[4] else 7
+            yield n, level, line.strip() if under else h[2] or h[4] or h[5] or ""
+            n += bool(under)
+        elif not line.strip():
+            yield from sentences()
+        else:
+            if re.match(r"\s*([-*+]|\d+[.)])\s", line):
+                yield from sentences()
+                line = re.sub(r"^\s*([-*+]|\d+[.)])\s", "", line)
+            para.append((n, line))
+    yield from sentences()
+
+
+def cited_in(path):
+    """Status of each result that a draft cites, and sentences of Abstract and Results with a number but no id."""
+    eff = K.compute(C.HOME, C.LEDGER)
+    by_origin = {K.fid_of(r): r for r in eff.values() if K.fid_of(r)}
+    where, bare, ranges, watch, skip, seen = {}, [], [], 0, 0, False
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        text = fh.read()
+    for n, level, s in pieces(text):
+        if level:
+            s = re.sub(r"^(?:[\divxIVX]+(?:\.\d+)*[.)]?\s+)+", "", s.replace("*", ""))
+            name = s.strip().lower()
+            watch = 0 if watch and level <= watch else watch
+            skip = 0 if skip and level <= skip else skip
+            if WATCHED.match(name) and not watch:
+                watch, seen = level, True
+            if name.startswith("changes from") and not skip:
+                skip = level
+        if skip:
+            continue
+        ids = IDS.findall(s)
+        for i in ids:
+            if n not in where.setdefault(i, []):
+                where[i].append(n)
+        if re.search(r"\bR-\d{4,}\s*(?:-|–|to|until|…|\.\.+)\s*(?:R-)?\d{4,}", s):
+            ranges.append(n)
+        if watch and not ids and re.search(r"\d", FIGREF.sub("", s)) and n not in bare:
+            bare.append(n)
+    out = {"take out": [], "repair the script or input": [], "mark or review": [], "fine": []}
+    for i, lines in sorted(where.items()):
+        r = eff.get(i) or by_origin.get(i)
+        s = r["effective_status"] if r else None
+        kind = ("take out" if s in (None, "withdrawn", "not_reproduced", "superseded", "rejected") else "repair the script or input" if s == "broken-link"
+                else "mark or review" if S.at_risk(s) else "fine")
+        out[kind].append(f"  {i}  {K.WORDS[s] if s else 'not in the register'}  (line {', '.join(map(str, lines))})")
+    for kind, rows in out.items():
+        if rows:
+            print(kind + ":", *rows, sep="\n")
+    if not where:
+        print("No result ids found. Every sentence that states a result needs its id, for example [R-0012].")
+    if ranges:
+        print("write each id, not a range, line " + ", ".join(map(str, ranges)))
+    if bare:
+        print("a number but no id, line " + ", ".join(map(str, bare)))
+    if not seen:
+        print("No section Abstract or Results found, so numbers without an id were not looked for.")
+    return bool(out["take out"] or out["repair the script or input"] or ranges or not where)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--project")
@@ -70,8 +162,16 @@ def main():
     ap.add_argument("--methods", action="store_true", help="how earlier analyses were done (no results); works in a clean start")
     ap.add_argument("--with-expectations", action="store_true",
                     help="also show the scientist's stated expectations (main thread and lab-discovery only; never the critic)")
+    ap.add_argument("--cited-in", metavar="FILE", help="check a draft: the status of each result it cites")
     ap.add_argument("--builds-on", help="list results that build on this R-id or Project:F-NNN")
     a = ap.parse_args()
+    if a.cited_in:
+        sid = scope.current_sid()
+        if sid and scope.clean(sid):
+            sys.exit("Clean start is on: a draft rests on earlier results. Ask the scientist to end it first.")
+        if not os.path.isfile(a.cited_in):
+            sys.exit(f"no file {a.cited_in}")
+        sys.exit(cited_in(a.cited_in))
     words = (a.text or "").lower().split()
     if a.decisions or a.experiments:
         name = "decisions.csv" if a.decisions else "experiments.csv"

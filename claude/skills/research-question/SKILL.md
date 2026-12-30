@@ -149,7 +149,13 @@ You (the main thread) plan, delegate, track plan.md and talk to the scientist. Y
 - Close in ≤ 5 lines (found · registered ids and status · open · files not registered · next). Point the scientist to F-NNN.md
   and the report.
 
-## Before calling a line finished (arc completion checklist)
+## Arcs
+An arc is one line of research: the questions that follow from each other, until the data have no more to say about it.
+A new arc looks for what the results so far do not explain ("New direction" above). Only the scientist starts or ends one.
+Offer a new arc when two of these are true: a review found that no large effect is left, three results in a row have weak
+evidence, the critic noted twice in a row that nothing new was added, all new candidates overlap with accepted results.
+
+## Before calling an arc finished (checklist)
 - Every row of the plan card shown to the scientist, or dropped by the scientist.
 - Each of the scientist's questions answered or explicitly deferred; every dataset in the inventory used or its exclusion agreed.
 - Subgroups: ≥ 80 % of subgroups with n ≥ 20 characterised; condition × subgroup interactions tested where n ≥ 10 per

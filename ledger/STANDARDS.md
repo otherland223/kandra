@@ -64,3 +64,5 @@ scientist" is the person who uses the system.
 ## Reproducibility
 - All analysis code in named scripts that run from the project root. Header: task, date, inputs, outputs, library
   versions, random seed, expected and found columns. Every figure has its script.
+- `python3 ~/ledger/env_snapshot.py` notes the Python packages of the system and of each project's `venv`
+  or `.venv`, and the programs listed in config.json. Run it before a write-up and after an update.

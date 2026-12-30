@@ -1,5 +1,15 @@
 # Changes
 
+## 0.7.0, 2026-12-30
+
+- New: a workflow for a talk, a poster or the draft of a paper, from an outline to a text in which each result carries its id.
+- New: `ledger_query.py --cited-in` checks which cited results still hold and finds many of the numbers without an id. A new version of a draft can replace the old one in the register.
+- Restored: the full method of the explorer, which was cut too far in 0.6.0. It searches across data types, for exceptions and for missing effects, and shows how the score is made.
+- Restored: the rules of the discovery agent for independent support, synthesis and common mistakes in interpretation.
+- Arcs have their name back, with signs for when one is exhausted.
+- New: `env_snapshot.py` notes the installed software versions.
+- README, start page and the first picture show the whole way from data to a paper.
+
 ## 0.6.0, 2026-12-30
 
 - New: a register for results, decisions, experiments and outputs. A decision changes the status of the results that it names and of registered results that build on them.

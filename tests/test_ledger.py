@@ -263,7 +263,7 @@ class Lint(unittest.TestCase):
             self.assertIn(f"name: {f[:-3]}\n", fm, f)
             self.assertRegex(fm, r"model: (opus|sonnet|haiku|inherit)\n", f)
             self.assertNotIn("Agent", fm, f"{f} must not start other agents")
-        for sk in ("research-question", "focused-question"):
+        for sk in ("research-question", "focused-question", "write-up"):
             t = open(os.path.join(SYS, "claude", "skills", sk, "SKILL.md"), encoding="utf-8").read()
             self.assertIn(f"name: {sk}\n", t)
             body = re.sub(r"lab-\w+", "", t.split("---", 2)[2])

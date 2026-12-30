@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 804" width="360" height="804" role="img" aria-labelledby="title desc">
+<!-- figure-style:start -->
+<style>
+  /* Roles: blue = AI agents, amber = humans, green = automatic or passed, neutral = code and infrastructure, grey dashed = planned or optional */
+  .bg { fill: #ffffff; }
+  .grp { fill: #f4f6fb; stroke: #c9d1e3; stroke-width: 1.5; }
+  .box { fill: #ffffff; stroke: #c9d1e3; stroke-width: 1.5; }
+  .gate { fill: #ffffff; stroke: #0d1b4a; stroke-width: 1.5; }
+  .store { fill: #ffffff; stroke: #0d1b4a; stroke-width: 1.5; }
+  .agent { fill: #e6edff; stroke: #2f62e8; stroke-width: 1.5; }
+  .agent-in { fill: #ffffff; stroke: #2f62e8; stroke-width: 1.2; }
+  .human { fill: #fff1d9; stroke: #b86a00; stroke-width: 1.5; }
+  .ok { fill: #dcf7ea; stroke: #0b8f55; stroke-width: 1.5; }
+  .plan { fill: none; stroke: #8a93ab; stroke-width: 1.5; stroke-dasharray: 5 4; }
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; fill: #0d1b4a; }
+  .t { font-size: 13px; }
+  .b { font-size: 14px; font-weight: 600; }
+  .h1 { font-size: 16px; font-weight: 700; }
+  .s { font-size: 11.5px; fill: #566180; }
+  .m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; fill: #566180; }
+  .c-agent { fill: #2f62e8; } .c-human { fill: #b86a00; } .c-ok { fill: #0b8f55; } .c-plan { fill: #8a93ab; }
+  .a { stroke: #0d1b4a; stroke-width: 1.5; fill: none; }
+  .a-agent { stroke: #2f62e8; stroke-width: 1.8; fill: none; }
+  .a-human { stroke: #b86a00; stroke-width: 1.8; fill: none; }
+  .a-ok { stroke: #0b8f55; stroke-width: 1.8; fill: none; }
+  .a-plan { stroke: #8a93ab; stroke-width: 1.5; fill: none; }
+  .dash { stroke-dasharray: 5 4; }
+  .hd { fill: #0d1b4a; } .hd-agent { fill: #2f62e8; } .hd-human { fill: #b86a00; } .hd-ok { fill: #0b8f55; } .hd-plan { fill: #8a93ab; }
+  @media (prefers-color-scheme: dark) {
+    .bg { fill: #0d1117; }
+    .grp { fill: #151b2e; stroke: #30363d; }
+    .box, .gate, .store, .agent-in { fill: #0d1117; }
+    .box { stroke: #30363d; }
+    .gate, .store { stroke: #e6edf3; }
+    .agent { fill: #172554; stroke: #82a6ff; } .agent-in { stroke: #82a6ff; }
+    .human { fill: #3a2a0c; stroke: #ffbf55; }
+    .ok { fill: #0f3a2a; stroke: #3ee39a; }
+    .plan { stroke: #7480a3; }
+    text { fill: #e6edf3; }
+    .s, .m { fill: #9ba7c0; }
+    .c-agent { fill: #82a6ff; } .c-human { fill: #ffbf55; } .c-ok { fill: #3ee39a; } .c-plan { fill: #7480a3; }
+    .a { stroke: #e6edf3; } .a-agent { stroke: #82a6ff; } .a-human { stroke: #ffbf55; } .a-ok { stroke: #3ee39a; } .a-plan { stroke: #7480a3; }
+    .hd { fill: #e6edf3; } .hd-agent { fill: #82a6ff; } .hd-human { fill: #ffbf55; } .hd-ok { fill: #3ee39a; } .hd-plan { fill: #7480a3; }
+  }
+</style>
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hd"/></marker>
+  <marker id="ah-agent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hd-agent"/></marker>
+  <marker id="ah-human" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hd-human"/></marker>
+  <marker id="ah-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hd-ok"/></marker>
+  <marker id="ah-plan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hd-plan"/></marker>
+</defs>
+<!-- figure-style:end -->
+<title id="title">From data to a paper</title>
+<desc id="desc">Data are explored for signals. The scientist chooses a direction or asks a question. It is tested, reviewed by a critic and combined with other results. Findings lead to a talk, a poster or a paper, and to the next arc. A register and a data store lie under every step.</desc>
+<rect class="bg" x="0" y="0" width="360" height="804" rx="12"/>
+<rect class="box" x="16" y="16" width="328" height="62" rx="12"/>
+<text class="b " x="30" y="42">Your data</text>
+<text class="s" x="30" y="61">raw files and tables from any source</text>
+<line class="a" x1="180" y1="78" x2="180" y2="98" marker-end="url(#ah)"/>
+<rect class="agent" x="16" y="100" width="328" height="62" rx="12"/>
+<text class="b c-agent" x="30" y="126">Explore</text>
+<text class="s" x="30" y="145">signals, exceptions, what is missing</text>
+<line class="a" x1="180" y1="162" x2="180" y2="182" marker-end="url(#ah)"/>
+<rect class="human" x="16" y="184" width="328" height="62" rx="12"/>
+<text class="b c-human" x="30" y="210">You decide</text>
+<text class="s" x="30" y="229">choose a direction or ask a question</text>
+<line class="a" x1="180" y1="246" x2="180" y2="266" marker-end="url(#ah)"/>
+<rect class="agent" x="16" y="268" width="328" height="62" rx="12"/>
+<text class="b c-agent" x="30" y="294">Test</text>
+<text class="s" x="30" y="313">what would disprove it comes first</text>
+<line class="a" x1="180" y1="330" x2="180" y2="350" marker-end="url(#ah)"/>
+<rect class="agent" x="16" y="352" width="328" height="62" rx="12"/>
+<text class="b c-agent" x="30" y="378">Critic</text>
+<text class="s" x="30" y="397">looks for another explanation</text>
+<line class="a" x1="180" y1="414" x2="180" y2="434" marker-end="url(#ah)"/>
+<rect class="agent" x="16" y="436" width="328" height="62" rx="12"/>
+<text class="b c-agent" x="30" y="462">Synthesis</text>
+<text class="s" x="30" y="481">what the results show together</text>
+<line class="a" x1="180" y1="498" x2="180" y2="518" marker-end="url(#ah)"/>
+<rect class="ok" x="16" y="520" width="328" height="62" rx="12"/>
+<text class="b c-ok" x="30" y="546">Findings</text>
+<text class="s" x="30" y="565">figures, methods, limits, history</text>
+<line class="a" x1="180" y1="582" x2="180" y2="602" marker-end="url(#ah)"/>
+<rect class="ok" x="16" y="604" width="328" height="62" rx="12"/>
+<text class="b c-ok" x="30" y="630">Talk, poster or paper</text>
+<text class="s" x="30" y="649">a draft that links results to their proof</text>
+<text class="s" x="180" y="690" text-anchor="middle">then the next arc: what is not explained yet?</text>
+<rect class="grp" x="16" y="706" width="328" height="82" rx="14"/>
+<text class="h1" x="30" y="734">Register and data store</text>
+<text class="s" x="30" y="754">A later decision or a changed file marks</text>
+<text class="s" x="30" y="770">the results and papers that depend on it.</text>
+</svg>

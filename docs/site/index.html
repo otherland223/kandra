@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kandra: a research assistant for Claude Code that remembers which results still hold</title>
-<meta name="description" content="Kandra analyses a scientist's own data and keeps results, decisions and data files in a register. When one changes, the registered results that depend on it are marked.">
+<title>Kandra: a system for scientific discovery in your own data</title>
+<meta name="description" content="Kandra takes a scientist from raw files to reviewed findings, figures and the draft of a paper. Six AI agents explore, test and review. The scientist decides.">
 <meta property="og:title" content="Kandra">
-<meta property="og:description" content="A research assistant for Claude Code that remembers which results still hold.">
+<meta property="og:description" content="A system for scientific discovery in your own data.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://otherland223.github.io/kandra/">
 <meta property="og:image" content="https://otherland223.github.io/kandra/img/share.png">
@@ -35,25 +35,40 @@ footer { border-top: 1px solid var(--line); padding-top: 1.5rem; padding-bottom:
 <body>
 <main>
 <p class="name">Kandra</p>
-<h1>A research assistant for Claude Code that remembers which results still hold</h1>
-<p>It analyses your own data and keeps a register of results, decisions and data files. When you exclude samples months later, the registered results that depend on them are marked as withdrawn or provisional.</p>
+<h1>A system for scientific discovery in your own data</h1>
+<p>From raw files to reviewed findings, figures and the draft of a paper. Six AI agents explore the data, test ideas and try to disprove them. You choose the direction.</p>
 <a class="go" href="#try">Try it</a> <a href="https://github.com/otherland223/kandra#readme">Read more on GitHub</a>
+<figure>
+<picture><source media="(max-width: 600px)" srcset="img/discovery-narrow.svg"><img src="img/discovery.svg" width="980" height="430" alt="Data are explored for signals. The scientist chooses a direction or asks a question. It is tested, reviewed by a critic and combined with other results. Findings lead to a talk, a poster or a paper, and to the next arc. A register and a data store lie under every step."></picture>
+</figure>
+<section>
+<h2>Ask it what is interesting</h2>
+<p>With no question yet, the explorer scans every kind of data you have and looks across them: for groups that behave differently, for contradictions, and for effects that should be there and are not. You get at most five directions with their caveats, and you choose.</p>
+</section>
+<section>
+<h2>It tries to disprove the idea first</h2>
+<p>What would sink the idea has to be written down before the analysis. Then a separate agent, the critic, recalculates a number and looks for the strongest other explanation. A hook refuses the most obvious hints about what you hope for.</p>
+</section>
+<section>
+<h2>A decision reaches the results behind it</h2>
+<p>Say "ignore the samples from bench 2" months later. The AI looks up which registered results used them. Those are withdrawn, what builds on them becomes provisional, and you see which registered paper cites them.</p>
 <figure>
 <picture><source media="(max-width: 600px)" srcset="img/main-narrow.svg"><img src="img/main.svg" width="980" height="376" alt="Three reviewed results. After a decision of the scientist and a changed data file, one is withdrawn and two are provisional."></picture>
 <figcaption>Drawn from the output of the demo. The greenhouse study is invented.</figcaption>
 </figure>
+</section>
+<section>
+<h2>A draft that links results to their proof</h2>
+<p>Outline, figures and text come from registered results. One that was not reviewed is marked or left out, as you choose. The AI puts an id at each result, and a check says which of them no longer hold and finds many of the gaps. This part is new and was not tried with a real paper yet.</p>
+</section>
 <section>
 <h2>You find out when a data file has changed</h2>
 <p>Each registered file has a checksum, an origin and a tier. The tier says how bad it would be to lose it.</p>
 <dl><dt>1 raw</dt><dd>Made in your lab. Nobody else has it.</dd><dt>2 provider</dt><dd>From a company or a collaborator, who may no longer have it.</dd><dt>3 external</dt><dd>Public. It can be downloaded again.</dd><dt>4 derived</dt><dd>Computed. A script makes it again.</dd></dl>
 </section>
 <section>
-<h2>"Reviewed" needs a review</h2>
-<p>A separate AI agent, the critic, judges a result against a criterion that was fixed before the analysis. The register accepts "critic-reviewed" only with its written verdict. A request with words such as "expected" is refused, so the critic is less likely to learn what you hope for.</p>
-</section>
-<section>
 <h2>What it cannot promise</h2>
-<p>The register is code, but the AI follows instructions, and in test runs it did not always do so. A reviewed result is not a confirmed one. The data store has been tested with invented files only. Kandra runs on Linux, for one person.</p>
+<p>The register is code, but the AI follows instructions, and in test runs it did not always do so. A reviewed result is not a confirmed one. The data store has been tested with invented files only. Kandra runs on Linux, for one person, and today needs Claude Code to run the agents.</p>
 </section>
 <section id="try">
 <h2>Try it</h2>

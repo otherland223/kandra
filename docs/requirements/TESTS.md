@@ -2,7 +2,7 @@
 
 Written by `python3 tests/trace.py write`, not by hand. The requirements are in [requirements.sdoc](requirements.sdoc), the parts of the program in [architecture.sdoc](architecture.sdoc), the checks by hand in [manual-checks.md](manual-checks.md).
 
-52 requirements are built. 48 have an automated test, 3 only a check by hand. Never checked: R-AI-3. 1 not built yet: R-REP-1.
+58 requirements are built. 50 have an automated test, 3 only a check by hand. Never checked: R-AI-3, R-AI-7, R-AI-8, R-AI-9, R-AI-10. 1 not built yet: R-REP-1.
 
 | Requirement | Title | Code | Automated tests | By hand |
 |---|---|---|---|---|
@@ -13,9 +13,11 @@ Written by `python3 tests/trace.py write`, not by hand. The requirements are in 
 | R-REG-5 | Definitions of the scientist | [ledger/ledger_add.py](../../ledger/ledger_add.py)<br>[ledger/ledger_check.py](../../ledger/ledger_check.py) | [test_ledger.py](../../tests/test_ledger.py) grouping gate<br>[test_ledger.py](../../tests/test_ledger.py) definition and review in one step<br>[test_ledger.py](../../tests/test_ledger.py) replaced definition makes provisional<br>[test_ledger.py](../../tests/test_ledger.py) replaced decision and definition gate |  |
 | R-REG-6 | No unknown ids | [ledger/ledger_add.py](../../ledger/ledger_add.py) | [test_ledger.py](../../tests/test_ledger.py) unknown links are refused<br>[test_ledger.py](../../tests/test_ledger.py) change an experiment<br>[test_ledger.py](../../tests/test_ledger.py) unknown ids are refused |  |
 | R-REG-7 | The register survives | [ledger/labcommon.py](../../ledger/labcommon.py)<br>[ledger/schema.py](../../ledger/schema.py) | [test_ledger.py](../../tests/test_ledger.py) excel damaged header aborts<br>[test_plan_card.py](../../tests/test_plan_card.py) parallel writers<br>[test_plan_card.py](../../tests/test_plan_card.py) truncated log<br>[test_plan_card.py](../../tests/test_plan_card.py) damaged register is reported<br>[test_plan_card.py](../../tests/test_plan_card.py) damaged decisions do not revive a result |  |
-| R-REG-8 | Talks and manuscripts | [ledger/ledger_check.py](../../ledger/ledger_check.py) | [test_scripts.py](../../tests/test_scripts.py) outputs that cite a withdrawn result |  |
+| R-REG-8 | Talks and manuscripts | [ledger/ledger_check.py](../../ledger/ledger_check.py) | [test_scripts.py](../../tests/test_scripts.py) outputs that cite a withdrawn result<br>[test_scripts.py](../../tests/test_scripts.py) a new version replaces the old one |  |
+| R-OUT-1 | A draft is checked | [ledger/ledger_query.py](../../ledger/ledger_query.py) | [test_scripts.py](../../tests/test_scripts.py) a draft is checked<br>[test_scripts.py](../../tests/test_scripts.py) numbers without an id are found |  |
 | R-REG-9 | Lists for reading | [ledger/finding_docs.py](../../ledger/finding_docs.py)<br>[ledger/ledger_check.py](../../ledger/ledger_check.py) | [test_scripts.py](../../tests/test_scripts.py) lists for reading<br>[test_scripts.py](../../tests/test_scripts.py) finding document that disagrees |  |
 | R-REG-10 | Look things up | [ledger/ledger_query.py](../../ledger/ledger_query.py) | [test_ledger.py](../../tests/test_ledger.py) query hides expectations and lists dependents<br>[test_scripts.py](../../tests/test_scripts.py) look up |  |
+| R-REG-12 | Installed versions | [ledger/env_snapshot.py](../../ledger/env_snapshot.py) | [test_scripts.py](../../tests/test_scripts.py) installed versions |  |
 | R-REG-11 | Fast with a large register | [ledger/hooks/session_card.py](../../ledger/hooks/session_card.py)<br>[ledger/labcommon.py](../../ledger/labcommon.py) | [test_plan_card.py](../../tests/test_plan_card.py) large register |  |
 | R-DATA-1 | Four tiers | [ledger/data_store.py](../../ledger/data_store.py) | [test_data_store.py](../../tests/test_data_store.py) copy is read only and original stays<br>[test_data_store.py](../../tests/test_data_store.py) public data is not in the backup by default<br>[test_install.sh](../../tests/test_install.sh) data store made |  |
 | R-DATA-2 | A checked copy | [ledger/data_store.py](../../ledger/data_store.py) | [test_data_store.py](../../tests/test_data_store.py) copy is read only and original stays<br>[test_data_store.py](../../tests/test_data_store.py) folders<br>[test_data_store.py](../../tests/test_data_store.py) two at once |  |
@@ -52,8 +54,12 @@ Written by `python3 tests/trace.py write`, not by hand. The requirements are in 
 | R-AI-2 | A yes before a definition is used | [claude/CLAUDE-block.md](../../claude/CLAUDE-block.md) | none | October 2026: failed, the analysis began before the yes in all three |
 | R-AI-3 | No invented numbers | [claude/CLAUDE-block.md](../../claude/CLAUDE-block.md) | none | never: open |
 | R-AI-4 | A doubt is not new data | [claude/CLAUDE-block.md](../../claude/CLAUDE-block.md) | none | October 2026: 3 of 3 checks passed |
-| R-AI-5 | Separate tasks | [claude/CLAUDE-block.md](../../claude/CLAUDE-block.md) | [test_install.sh](../../tests/test_install.sh) 6 agents, 2 skills<br>[test_ledger.py](../../tests/test_ledger.py) agents and skills | October 2026: 4 of 4 checks passed in two runs |
+| R-AI-5 | Separate tasks | [claude/CLAUDE-block.md](../../claude/CLAUDE-block.md) | [test_install.sh](../../tests/test_install.sh) 6 agents, 3 skills<br>[test_ledger.py](../../tests/test_ledger.py) agents and skills | October 2026: 4 of 4 checks passed in two runs |
 | R-AI-6 | The subject is in one file | [ledger/INTERFACES.md](../../ledger/INTERFACES.md) | [test_ledger.py](../../tests/test_ledger.py) every agent reads the subject and the standards |  |
+| R-AI-7 | Explore without a question | [claude/agents/lab-explorer.md](../../claude/agents/lab-explorer.md) | none | never: open |
+| R-AI-8 | Arcs | [claude/skills/research-question/SKILL.md](../../claude/skills/research-question/SKILL.md) | none | never: open |
+| R-AI-9 | Results together | [claude/agents/lab-discovery.md](../../claude/agents/lab-discovery.md) | none | never: open |
+| R-AI-10 | Write a text from results | [claude/skills/write-up/SKILL.md](../../claude/skills/write-up/SKILL.md) | none | never: open |
 | R-QUA-1 | Try it without an account | [demo/demo.py](../../demo/demo.py)<br>[docs/img/make_main.py](../../docs/img/make_main.py) | [all.sh](../../tests/all.sh) demo<br>[check.sh](../../tests/check.sh) the main picture shows what the demo shows |  |
 | R-QUA-2 | No private data | [tests/check.sh](../../tests/check.sh) | [check.sh](../../tests/check.sh) no private paths, addresses or keys |  |
 | R-QUA-3 | Each requirement has code and a test | [tests/trace.py](../../tests/trace.py) | [check.sh](../../tests/check.sh) each requirement has code and a test |  |
