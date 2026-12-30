@@ -896,7 +896,7 @@ The AI shall show a definition with its numbers and wait for the yes of the scie
 <<<
 INSTRUCTED_IN: claude/CLAUDE-block.md: wait for the scientist's yes.
 VERIFICATION: >>>
-By hand. Not followed in the test runs.
+By hand. Not followed in the three runs of an earlier version, followed in one run of 0.7.0.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -976,7 +976,7 @@ When there is no question yet, the AI shall scan each data type and all of them 
 <<<
 INSTRUCTED_IN: claude/agents/lab-explorer.md: ## Step 5: what is missing (required)
 VERIFICATION: >>>
-By hand. Not checked yet.
+By hand. Checked once, with an invented study.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1024,7 +1024,7 @@ The AI shall write a talk, poster or paper from an agreed outline and registered
 <<<
 INSTRUCTED_IN: claude/skills/write-up/SKILL.md: Never invent one.
 VERIFICATION: >>>
-By hand. Not checked yet.
+By hand. Checked once, with an invented study.
 <<<
 RELATIONS:
 - TYPE: Parent

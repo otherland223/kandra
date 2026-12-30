@@ -72,7 +72,7 @@ An arc is one line of research, made of questions that follow from each other. B
 5. `ledger_query.py --cited-in draft_v1.md` lists the status of each cited result, and sentences in Abstract and Results that have a number but no id. It does not find every one. The critic reads the draft too.
 6. The draft is registered. When a cited result falls later, the next `ledger_check.py` puts the draft on the start card. A new version replaces the old one with `--replaces`.
 
-The scientist checks the text and submits it. This workflow is new and was not tried with a real paper yet.
+The scientist checks the text and submits it. This workflow is new. It was tried once, with an [invented study](example/README.md), and not with a real paper yet.
 
 ## What the AI can see
 

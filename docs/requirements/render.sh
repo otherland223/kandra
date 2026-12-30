@@ -33,7 +33,7 @@ page.write_text(t, encoding="utf-8")
 for page in (out / here).glob("*.md*.html"):      # files that are not on the web page are on GitHub
     t = page.read_text(encoding="utf-8")
     t = re.sub(r'href="\.\./\.\./(?!\.\.)(?!_static)([\w./-]+)"', r'href="https://github.com/otherland223/kandra/blob/main/\1"', t)
-    t = re.sub(r'href="\.\./([\w-]+\.md)"', r'href="https://github.com/otherland223/kandra/blob/main/docs/\1"', t)
+    t = re.sub(r'href="\.\./([\w/-]+\.md)"', r'href="https://github.com/otherland223/kandra/blob/main/docs/\1"', t)
     t = re.sub(r'href="([\w-]+\.(?:sdoc|md))"', r'href="\1.html"', t)
     page.write_text(t, encoding="utf-8")
 mark = re.compile(r"@relation\((R-[A-Z]+-\d+(?:, R-[A-Z]+-\d+)*), scope=(?!range_end)\w+\)")      # every marker in the code is a link on the page

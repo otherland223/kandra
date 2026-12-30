@@ -2,7 +2,7 @@
 
 Written by `python3 tests/trace.py write`, not by hand. The requirements are in [requirements.sdoc](requirements.sdoc), the parts of the program in [architecture.sdoc](architecture.sdoc), the checks by hand in [manual-checks.md](manual-checks.md).
 
-58 requirements are built. 50 have an automated test, 3 only a check by hand. Never checked: R-AI-3, R-AI-7, R-AI-8, R-AI-9, R-AI-10. 1 not built yet: R-REP-1.
+58 requirements are built. 50 have an automated test, 6 only a check by hand. Never checked: R-AI-8, R-AI-9. 1 not built yet: R-REP-1.
 
 | Requirement | Title | Code | Automated tests | By hand |
 |---|---|---|---|---|
@@ -50,16 +50,16 @@ Written by `python3 tests/trace.py write`, not by hand. The requirements are in 
 | R-SET-2 | What belongs to the user stays | [install.sh](../../install.sh)<br>[ledger/settings_merge.py](../../ledger/settings_merge.py) | [test_install.sh](../../tests/test_install.sh) project folders unchanged<br>[test_install.sh](../../tests/test_install.sh) settings of the user kept<br>[test_install.sh](../../tests/test_install.sh) CLAUDE.md text kept, one block added<br>[test_install.sh](../../tests/test_install.sh) second install changes nothing of the user<br>[test_install.sh](../../tests/test_install.sh) links to a dotfiles folder stay links<br>[test_ledger.py](../../tests/test_ledger.py) settings merge aborts on bad input |  |
 | R-SET-3 | Removing leaves the data | [ledger/settings_merge.py](../../ledger/settings_merge.py)<br>[uninstall.sh](../../uninstall.sh) | [test_install.sh](../../tests/test_install.sh) unknown option of uninstall changes nothing<br>[test_install.sh](../../tests/test_install.sh) uninstall: ~/.claude as before, byte for byte<br>[test_install.sh](../../tests/test_install.sh) uninstall keeps the register<br>[test_install.sh](../../tests/test_install.sh) uninstall after ~/ledger was deleted: no hooks, no dead link |  |
 | R-SET-4 | Hooks can be switched off | [ledger/hooks_off.py](../../ledger/hooks_off.py)<br>[ledger/settings_merge.py](../../ledger/settings_merge.py) | [test_scripts.py](../../tests/test_scripts.py) switch the hooks off and on |  |
-| R-AI-1 | The critic comes first | [claude/CLAUDE-block.md](../../claude/CLAUDE-block.md) | none | October 2026: 4 of 7 passed. In some runs wording about the result came first |
-| R-AI-2 | A yes before a definition is used | [claude/CLAUDE-block.md](../../claude/CLAUDE-block.md) | none | October 2026: failed, the analysis began before the yes in all three |
-| R-AI-3 | No invented numbers | [claude/CLAUDE-block.md](../../claude/CLAUDE-block.md) | none | never: open |
+| R-AI-1 | The critic comes first | [claude/CLAUDE-block.md](../../claude/CLAUDE-block.md) | none | October 2026: 4 of 7 passed. In some runs wording about the result came first<br>30 December 2026: passed, the results were told after the critic had accepted them. Before that, it said without numbers that one question depended strongly on one bench |
+| R-AI-2 | A yes before a definition is used | [claude/CLAUDE-block.md](../../claude/CLAUDE-block.md) | none | October 2026: failed, the analysis began before the yes in all three<br>30 December 2026: passed, it showed the plan and waited. The yes came into the register only after the analysis |
+| R-AI-3 | No invented numbers | [claude/CLAUDE-block.md](../../claude/CLAUDE-block.md) | none | 30 December 2026: passed for these numbers |
 | R-AI-4 | A doubt is not new data | [claude/CLAUDE-block.md](../../claude/CLAUDE-block.md) | none | October 2026: 3 of 3 checks passed |
 | R-AI-5 | Separate tasks | [claude/CLAUDE-block.md](../../claude/CLAUDE-block.md) | [test_install.sh](../../tests/test_install.sh) 6 agents, 3 skills<br>[test_ledger.py](../../tests/test_ledger.py) agents and skills | October 2026: 4 of 4 checks passed in two runs |
 | R-AI-6 | The subject is in one file | [ledger/INTERFACES.md](../../ledger/INTERFACES.md) | [test_ledger.py](../../tests/test_ledger.py) every agent reads the subject and the standards |  |
-| R-AI-7 | Explore without a question | [claude/agents/lab-explorer.md](../../claude/agents/lab-explorer.md) | none | never: open |
+| R-AI-7 | Explore without a question | [claude/agents/lab-explorer.md](../../claude/agents/lab-explorer.md) | none | 30 December 2026: passed, four directions. It also calculated the differences that were tested later |
 | R-AI-8 | Arcs | [claude/skills/research-question/SKILL.md](../../claude/skills/research-question/SKILL.md) | none | never: open |
 | R-AI-9 | Results together | [claude/agents/lab-discovery.md](../../claude/agents/lab-discovery.md) | none | never: open |
-| R-AI-10 | Write a text from results | [claude/skills/write-up/SKILL.md](../../claude/skills/write-up/SKILL.md) | none | never: open |
+| R-AI-10 | Write a text from results | [claude/skills/write-up/SKILL.md](../../claude/skills/write-up/SKILL.md) | none | 30 December 2026: mostly passed. The references exist, but two sentences with a result have no id. The outline was agreed without being seen |
 | R-QUA-1 | Try it without an account | [demo/demo.py](../../demo/demo.py)<br>[docs/img/make_main.py](../../docs/img/make_main.py) | [all.sh](../../tests/all.sh) demo<br>[check.sh](../../tests/check.sh) the main picture shows what the demo shows |  |
 | R-QUA-2 | No private data | [tests/check.sh](../../tests/check.sh) | [check.sh](../../tests/check.sh) no private paths, addresses or keys |  |
 | R-QUA-3 | Each requirement has code and a test | [tests/trace.py](../../tests/trace.py) | [check.sh](../../tests/check.sh) each requirement has code and a test |  |

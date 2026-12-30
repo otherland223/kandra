@@ -40,6 +40,18 @@ Kandra separates the roles, fixes what would disprove an idea before the analysi
 
 Questions that follow from each other form an **arc**. When there are signs that little is left in it, the AI offers a new one, which looks for what the results so far do not explain. It is told not to start one by itself.
 
+## One whole run as an example
+
+Four messages led from three raw files to a two-page draft with figures, for 9.31 US dollars. The study is invented, with known effects, and an AI played the scientist. Kandra noticed that the light on one bench had dropped for eleven days, which nobody had mentioned, and the intervals of its results contain the effects built into the data. The critic found a real fault: the first look had already calculated what was tested later, so the test could not surprise anyone. Two of the results also depend on leaving that bench out. [The conversation, the draft and the reviews](docs/example/README.md)
+
+<div align="center">
+
+<img src="docs/example/figures/F-001_light_mass_leaf_area.png" alt="Dry mass and leaf area at low and high light on five benches. Both are higher at high light on every bench, by 0.77 g and 8.0 square centimetres on average." width="820">
+
+Made by the AI in this run, from invented data.
+
+</div>
+
 ## Try it
 
 You need Linux, `git`, `bash` and Python 3.9 or newer. The demo needs no account, starts no AI and takes a few seconds.
@@ -121,7 +133,7 @@ Kandra is for a scientist who has their own data, wants to take part in each dec
 | | Kandra | [AI Scientist-v2](https://github.com/SakanaAI/AI-Scientist-v2) | [Agent Laboratory](https://github.com/SamuelSchmidgall/AgentLaboratory) | [Kosmos](https://arxiv.org/abs/2511.02824) | [Scientific Agent Skills](https://github.com/K-Dense-AI/scientific-agent-skills) |
 |---|---|---|---|---|---|
 | Aim | explore and test your own data together with you, up to the draft of a paper | write a paper from an idea, autonomously | support from literature to report | long autonomous search in a dataset | give an agent scientific tools |
-| Writes a paper or report | a draft from reviewed results, new and not tested with a real paper | yes | yes | yes | has skills for it |
+| Writes a paper or report | a draft from reviewed results, new, tried once with an invented study | yes | yes | yes | has skills for it |
 | A later decision changes older results | yes | not described | not described | not described | not described |
 | Literature search | small part | yes | yes | yes, about 1,500 papers in a run | yes |
 | Tools for special subjects | none, you describe your subject | machine learning | machine learning | several sciences | 177 skills |
@@ -133,14 +145,14 @@ Kandra is for a scientist who has their own data, wants to take part in each dec
 ## Limits
 
 - **Instructions are not guarantees.** Code enforces the statuses in the register, the checksums and the refusals of the hooks. Plan first, critic first and no invented numbers are instructions to the model.
-- **Exploring and writing up are the least tested parts.** The method of the explorer was cut and restored for this version, and the write-up workflow is new. Neither was measured. A text needs a scientist who reads every sentence.
+- **Exploring and writing up are the least tested parts.** Each was tried once, with an invented study. Neither was measured. A text needs a scientist who reads every sentence.
 - **The critic is an AI too,** and can be the same model as the analyst. "Critic-reviewed" does not mean confirmed. The register checks that a review with a verdict exists, not who wrote it, if it is about this result, or if it is right.
 - **The critic can still get a hint.** A hook refuses a request with words such as "expected" or with a registered expectation of the scientist, but it does not notice every wording.
 - **Guards read commands as text.** They stop accidents, not a script that writes somewhere else. When a hook itself fails, it lets the action pass so that work is not blocked.
 - **The data store is new.** It is tested with small invented files, not yet with the data of a real lab. The earlier parts were used in one lab.
 - **Your messages are stored.** Every message in every session is written word for word to `~/ledger/pi_prompts.csv`. Kandra does not send this file anywhere and leaves it out of its backup, but do not share it.
 - **Linux only,** for one user. Every folder directly in the home folder counts as a project. The path of the home folder must not contain a space.
-- **Cost:** a full research question cost 7.54 and 16.35 US dollars in two test runs with Claude Opus 5.5, a specific question 1.73.
+- **Cost:** a full research question cost 7.54 and 16.35 US dollars in two test runs with Claude Opus 5.5, a specific question 1.73. The invented example, up to the draft, cost 9.31, mostly with Claude Opus 5.6.
 
 Planned, not built: use with other AI programs, and running a finding again from its scripts to see if the numbers are still the same, before it goes into a paper.
 

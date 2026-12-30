@@ -26,9 +26,13 @@ In October 2026 an earlier version ran in real Claude Code sessions with Claude 
 
 The two weakest rows matter most. With the definition, the analysis began before the scientist had said yes, in all three runs. In the last row the critic ran in the last three runs, but in some of them wording about the result came first.
 
+## One whole run that you can read
+
+On 30 December 2026 version 0.7.0 went once from raw files to the draft of a paper, with invented data and an AI as the scientist. It waited for the yes, told the results only after the critic, and its intervals contain the built-in effects, one only just. [The conversation, the draft, the reviews and what was not good](example/README.md)
+
 ## Not tested
 
-- The data store with a real AI or real data.
-- The present version in real sessions. Prompts were shortened and made neutral since then.
+- The data store with real data. With a real AI it was used once, with three small files.
+- The present version with a real scientist. Prompts were shortened and made neutral since the runs of October.
 - Whether results are more often right than with plain Claude Code. Nothing here measures that.
 - macOS, Windows, and more than one user.
