@@ -4,7 +4,7 @@
 
 [![Tests](../../actions/workflows/tests.yml/badge.svg)](../../actions/workflows/tests.yml) [![Requirements](../../actions/workflows/page.yml/badge.svg)](https://otherland223.github.io/kandra/requirements/) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
-Kandra takes a scientist from raw files to reviewed findings, figures and the draft of a paper. Six AI agents explore the data, test ideas, try to disprove them and write up what is left. The scientist chooses the direction. After a yes to the plan, the agents work through it on their own, for hours when it is large.
+Kandra covers the whole way from raw data to the draft of a paper. It finds the questions in your data, tests them, challenges the answers and keeps track of what still holds. The scientist chooses the direction. After a yes to the plan, the agents work through it on their own, for hours when it is large.
 
 <div align="center">
 <picture>
