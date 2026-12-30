@@ -1,0 +1,1032 @@
+[DOCUMENT]
+MID: f54b471ee6ab48f0841fdea5b91554cf
+TITLE: Kandra requirements
+VERSION: 0.6.0
+OPTIONS:
+  VIEW_STYLE: Table
+  NODE_IN_TOC: True
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: TEXT
+  FIELDS:
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+- TAG: NEED
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+- TAG: REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATUS
+    TYPE: SingleChoice(Draft, Implemented)
+    REQUIRED: True
+  - TITLE: PRIORITY
+    TYPE: SingleChoice(Must, Should, Could)
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: RATIONALE
+    TYPE: String
+    REQUIRED: False
+  - TITLE: INSTRUCTED_IN
+    TYPE: String
+    REQUIRED: False
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+  - TYPE: File
+- TAG: NON_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+
+[[SECTION]]
+TITLE: How to read this document
+
+[TEXT]
+STATEMENT: >>>
+A NEED is what a scientist wants. A REQUIREMENT is what Kandra shall do for it, with the way it is checked. The links lead to the tests and to the code. The document "Kandra architecture" says how it is built.
+
+Most requirements are kept by code. The ones in the chapter "How the AI works" are different: they have the field INSTRUCTED_IN, because they are only instructions to the AI. A test can prove that the instruction is there, but not that the AI follows it. Their results are in manual-checks.md, also the bad ones.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Needs
+
+[NEED]
+UID: N-1
+TITLE: Know what still holds
+STATEMENT: >>>
+When a sample is excluded or a file is damaged, the scientist sees which results, talks and manuscripts are affected.
+<<<
+
+[NEED]
+UID: N-2
+TITLE: Keep the data
+STATEMENT: >>>
+Files that exist only once are not changed or lost, and each file has a known origin. This counts for own data and for data from companies and collaborators.
+<<<
+
+[NEED]
+UID: N-3
+TITLE: An honest review
+STATEMENT: >>>
+A result is judged against a criterion that was fixed before, and not against what the scientist hopes for.
+<<<
+
+[NEED]
+UID: N-4
+TITLE: Get what was asked for
+STATEMENT: >>>
+Nothing that the scientist asked for is forgotten, and nothing is called "never run" when it exists.
+<<<
+
+[NEED]
+UID: N-5
+TITLE: No influence between projects
+STATEMENT: >>>
+Findings of one project do not slip into the interpretation of another one.
+<<<
+
+[NEED]
+UID: N-6
+TITLE: Safe to try and to remove
+STATEMENT: >>>
+Installing changes nothing that belongs to the user, and removing it leaves the data and the register.
+<<<
+
+[NEED]
+UID: N-7
+TITLE: Open to check
+STATEMENT: >>>
+A stranger can try it without an account, read how it works, and see which promise is tested where. No data of a lab is in it.
+<<<
+
+[NEED]
+UID: N-8
+TITLE: Use it for another subject
+STATEMENT: >>>
+A scientist of another subject can adapt it without changing code.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: The register
+
+[REQUIREMENT]
+UID: R-REG-1
+STATUS: Implemented
+PRIORITY: Must
+TITLE: A result has a source
+STATEMENT: >>>
+A registered result shall name its source file and its experiment. Without both it shall get the status "no-source" and shall not become critic-reviewed.
+<<<
+VERIFICATION: >>>
+Automated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-1
+
+[REQUIREMENT]
+UID: R-REG-2
+STATUS: Implemented
+PRIORITY: Must
+TITLE: A decision reaches the results that it names
+STATEMENT: >>>
+A decision with the effect excluded, withdrawn, provisional or not_reproduced shall change the status of each result that it names. It shall be possible to name results by words, also in projects whose findings are hidden, without showing them.
+<<<
+VERIFICATION: >>>
+Automated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-1
+
+[REQUIREMENT]
+UID: R-REG-3
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Results that build on it
+STATEMENT: >>>
+A result that builds on a withdrawn, rejected, not reproduced, superseded or provisional result shall be at most provisional, through chains of any length and in any order.
+<<<
+VERIFICATION: >>>
+Automated, with a chain of nine results.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-1
+
+[REQUIREMENT]
+UID: R-REG-4
+STATUS: Implemented
+PRIORITY: Must
+TITLE: The worst status counts
+STATEMENT: >>>
+The shown status of a result shall be the worst one of its own status, the decisions about it, its experiment, its data files, its definition, its open checks and its script.
+<<<
+VERIFICATION: >>>
+Automated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-1
+
+[REQUIREMENT]
+UID: R-REG-5
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Definitions of the scientist
+STATEMENT: >>>
+A result that uses a grouping or definition shall become critic-reviewed only when the scientist confirmed the definition. When it is replaced, the result shall become provisional.
+<<<
+VERIFICATION: >>>
+Automated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-1
+- TYPE: Parent
+  VALUE: N-3
+
+[REQUIREMENT]
+UID: R-REG-6
+STATUS: Implemented
+PRIORITY: Must
+TITLE: No unknown ids
+STATEMENT: >>>
+An id of a result, experiment or decision that is not in the register shall be refused with a message, and nothing shall be written. A definition that the scientist did not confirm shall make a new result provisional.
+<<<
+RATIONALE: >>>
+A wrong id would look like a registered decision that reaches nothing.
+<<<
+VERIFICATION: >>>
+Automated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-1
+
+[REQUIREMENT]
+UID: R-REG-7
+STATUS: Implemented
+PRIORITY: Must
+TITLE: The register survives
+STATEMENT: >>>
+The scripts shall add rows and not change old ones. Several writers at once shall lose no row. A damaged file shall be reported and not be read as empty.
+<<<
+VERIFICATION: >>>
+Automated, with parallel writers, a cut log and headers damaged by a spreadsheet. A file whose last rows were deleted is not noticed.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-1
+
+[REQUIREMENT]
+UID: R-REG-8
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Talks and manuscripts
+STATEMENT: >>>
+The register shall list each talk, poster and manuscript that cites a result which is withdrawn, provisional or otherwise at risk.
+<<<
+VERIFICATION: >>>
+Automated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-1
+
+[REQUIREMENT]
+UID: R-REG-9
+STATUS: Implemented
+PRIORITY: Should
+TITLE: Lists for reading
+STATEMENT: >>>
+Results shall be listed by status in a file for people, for all projects and for each project. A finding document whose status differs from the register shall be marked. A list that somebody else wrote shall not be overwritten.
+<<<
+VERIFICATION: >>>
+Automated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-1
+
+[REQUIREMENT]
+UID: R-REG-10
+STATUS: Implemented
+PRIORITY: Should
+TITLE: Look things up
+STATEMENT: >>>
+Results shall be found by words and status, experiments and decisions by words.
+<<<
+VERIFICATION: >>>
+Automated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-1
+
+[REQUIREMENT]
+UID: R-REG-11
+STATUS: Implemented
+PRIORITY: Should
+TITLE: Fast with a large register
+STATEMENT: >>>
+With 9,000 rows the start card shall take less than 7 seconds and the check before an agent less than 3 seconds.
+<<<
+RATIONALE: >>>
+Claude Code stops a hook after 15 and 5 seconds.
+<<<
+VERIFICATION: >>>
+Automated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-1
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: The data store
+
+[REQUIREMENT]
+UID: R-DATA-1
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Four tiers
+STATEMENT: >>>
+Each registered file shall have the tier 1 raw, 2 provider or 3 external, and an origin. Derived data, tier 4, shall stay in its project and not be registered.
+<<<
+VERIFICATION: >>>
+Automated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-2
+
+[REQUIREMENT]
+UID: R-DATA-2
+STATUS: Implemented
+PRIORITY: Must
+TITLE: A checked copy
+STATEMENT: >>>
+Registering shall copy the file, compare the checksum of the copy, and make the copy read-only. The original shall stay. Folders shall work, and links shall be left out and named.
+<<<
+VERIFICATION: >>>
+Automated, also with two processes at once.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-2
+
+[REQUIREMENT]
+UID: R-DATA-3
+STATUS: Implemented
+PRIORITY: Must
+TITLE: A changed file reaches the results
+STATEMENT: >>>
+When a check finds a registered file changed or missing, the results of its experiments shall become provisional. A quick check shall not clear what a full check found.
+<<<
+VERIFICATION: >>>
+Automated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-1
+- TYPE: Parent
+  VALUE: N-2
+
+[REQUIREMENT]
+UID: R-DATA-4
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Replacing needs a decision
+STATEMENT: >>>
+Other content for a registered file shall be refused without a decision of the scientist with the effect "corrected". With one, the old file of the store shall be kept, and results from before shall become provisional. A file of tier 1 or 2 shall never be moved away from its place.
+<<<
+VERIFICATION: >>>
+Automated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-1
+- TYPE: Parent
+  VALUE: N-2
+
+[REQUIREMENT]
+UID: R-DATA-5
+STATUS: Implemented
+PRIORITY: Must
+TITLE: One file, several experiments
+STATEMENT: >>>
+A file shall be able to belong to several experiments, and adding one shall keep the others.
+<<<
+VERIFICATION: >>>
+Automated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-1
+- TYPE: Parent
+  VALUE: N-2
+
+[REQUIREMENT]
+UID: R-DATA-6
+STATUS: Implemented
+PRIORITY: Must
+TITLE: A backup that can be trusted
+STATEMENT: >>>
+The backup shall copy tiers 1 and 2 and the register, and compare checksums. A damaged file shall not replace a good copy. A stopped backup shall be able to continue.
+<<<
+VERIFICATION: >>>
+Automated. Never tried with a real external disk.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-2
+
+[REQUIREMENT]
+UID: R-DATA-7
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Registered data is not changed by accident
+STATEMENT: >>>
+A command or edit of the AI that would delete or overwrite a file in the data store shall be refused. Reading shall be allowed.
+<<<
+VERIFICATION: >>>
+Automated, with lists of commands that must be refused and commands that must pass. A script that writes from inside is not noticed.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-2
+
+[REQUIREMENT]
+UID: R-DATA-8
+STATUS: Implemented
+PRIORITY: Should
+TITLE: Find data
+STATEMENT: >>>
+Data shall be found by words, tier and experiment. A summary shall show the number and size of files, double files, the last check and the last backup.
+<<<
+VERIFICATION: >>>
+Automated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-2
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: The review
+
+[REQUIREMENT]
+UID: R-REV-1
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Reviewed needs a review
+STATEMENT: >>>
+The status critic-reviewed shall be given only with a review file whose last verdict is ACCEPT, or REVISE for the text only. After a rejection an old review shall not count any more.
+<<<
+VERIFICATION: >>>
+Automated. Not checked: who wrote the file, and whether it is about this result.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-3
+
+[REQUIREMENT]
+UID: R-REV-2
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Open checks stay visible
+STATEMENT: >>>
+When the review names a critical check that is still open, the result shall stay provisional, also when nobody passes the check on.
+<<<
+VERIFICATION: >>>
+Automated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-3
+
+[REQUIREMENT]
+UID: R-REV-3
+STATUS: Implemented
+PRIORITY: Must
+TITLE: The critic gets no hint
+STATEMENT: >>>
+A request to the critic shall be refused when it has words that give away the expected answer, or a registered expectation of the scientist.
+<<<
+VERIFICATION: >>>
+Automated. Not every wording is noticed.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-3
+
+[REQUIREMENT]
+UID: R-REV-4
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Expectations are not criteria
+STATEMENT: >>>
+A decision that describes a criterion by the result that it should give shall be marked. Expectations shall not appear in a normal look-up.
+<<<
+VERIFICATION: >>>
+Automated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-3
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: What was asked for
+
+[REQUIREMENT]
+UID: R-PLAN-1
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Files decide the state
+STATEMENT: >>>
+The state of each row that the scientist asked for shall come from the files and the register. Computed and reviewed shall not be set by hand.
+<<<
+VERIFICATION: >>>
+Automated, also for older folders without a plan.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-4
+
+[REQUIREMENT]
+UID: R-PLAN-2
+STATUS: Implemented
+PRIORITY: Must
+TITLE: A yes for each row
+STATEMENT: >>>
+The card shall note which rows the scientist agreed to, with their words, and mark each row that changed afterwards.
+<<<
+VERIFICATION: >>>
+Automated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-4
+
+[REQUIREMENT]
+UID: R-PLAN-3
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Nothing disappears
+STATEMENT: >>>
+Blocked, stalled, dropped and not reviewed rows shall stay visible, each with the reason or the date. A negative result shall not be told before its review.
+<<<
+VERIFICATION: >>>
+Automated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-4
+
+[REQUIREMENT]
+UID: R-PLAN-4
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Earlier work is found
+STATEMENT: >>>
+Before a new design, earlier work on the same comparison shall be found, also in a project that this one continues, without showing the result.
+<<<
+VERIFICATION: >>>
+Automated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-4
+
+[REQUIREMENT]
+UID: R-PLAN-5
+STATUS: Implemented
+PRIORITY: Should
+TITLE: Handover
+STATEMENT: >>>
+For "continue", a draft shall list what was planned and what exists, and mark what needs a check by the scientist.
+<<<
+VERIFICATION: >>>
+Automated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-4
+
+[REQUIREMENT]
+UID: R-PLAN-6
+STATUS: Implemented
+PRIORITY: Should
+TITLE: The card never stops work
+STATEMENT: >>>
+Mistakes in a plan shall be named. The start of an analyst shall get a reminder and never a refusal.
+<<<
+VERIFICATION: >>>
+Automated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-4
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: What is visible
+
+[REQUIREMENT]
+UID: R-SEE-1
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Other projects are hidden
+STATEMENT: >>>
+The usual findings folders, reports and results of other projects shall not be readable for the AI. Data, decisions and warnings about experiments shall be readable.
+<<<
+VERIFICATION: >>>
+Automated. Commands are checked as text and followed through cd. A script that reads such a folder is not noticed.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-5
+
+[REQUIREMENT]
+UID: R-SEE-2
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Shown when asked
+STATEMENT: >>>
+The scientist shall be able to show them, for 60 minutes or permanently for a folder.
+<<<
+VERIFICATION: >>>
+Automated, the hour with a changed clock value.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-5
+
+[REQUIREMENT]
+UID: R-SEE-3
+STATUS: Implemented
+PRIORITY: Must
+TITLE: A clean start
+STATEMENT: >>>
+A clean start shall also hide the earlier results of the same project. Data, definitions, decisions and earlier methods shall stay visible, and that earlier work exists.
+<<<
+VERIFICATION: >>>
+Automated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-5
+
+[REQUIREMENT]
+UID: R-SEE-4
+STATUS: Implemented
+PRIORITY: Should
+TITLE: Continued projects
+STATEMENT: >>>
+A project shall be able to name older projects that it continues, and shall then see their work as its own.
+<<<
+VERIFICATION: >>>
+Automated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-5
+- TYPE: Parent
+  VALUE: N-8
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: During a session
+
+[REQUIREMENT]
+UID: R-SES-1
+STATUS: Implemented
+PRIORITY: Must
+TITLE: A start card
+STATEMENT: >>>
+A new session shall start with a card of at most 15 lines: the most important rules, unfinished work, and results that need attention.
+<<<
+VERIFICATION: >>>
+Automated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-1
+- TYPE: Parent
+  VALUE: N-4
+
+[REQUIREMENT]
+UID: R-SES-2
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Messages and reminders
+STATEMENT: >>>
+Each message of the scientist shall be stored word for word. When it sounds like a decision, an expectation, a doubt or a question about the state, or names a result, the AI shall get a reminder. Words of other languages shall be possible in the settings.
+<<<
+VERIFICATION: >>>
+Automated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-1
+- TYPE: Parent
+  VALUE: N-3
+- TYPE: Parent
+  VALUE: N-8
+
+[REQUIREMENT]
+UID: R-SES-3
+STATUS: Implemented
+PRIORITY: Could
+TITLE: Made files are noted
+STATEMENT: >>>
+Files that the AI writes in a project shall be noted. For commands this is a best effort.
+<<<
+VERIFICATION: >>>
+Automated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-4
+
+[REQUIREMENT]
+UID: R-SES-4
+STATUS: Implemented
+PRIORITY: Must
+TITLE: A broken hook stops no work
+STATEMENT: >>>
+When a hook fails or the register is gone, the action shall pass, and the error shall be in a log.
+<<<
+RATIONALE: >>>
+A guard that blocks all work because of its own error would be switched off for good. The price is that a guard can be off without a loud warning. The start card names errors of the last day.
+<<<
+VERIFICATION: >>>
+Automated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-6
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Install and remove
+
+[REQUIREMENT]
+UID: R-SET-1
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Look before it changes something
+STATEMENT: >>>
+A dry run shall change nothing. Installing shall stop before the first change when the home folder has a space in its path or hooks are disabled, and shall test the hooks before it switches them on.
+<<<
+VERIFICATION: >>>
+Automated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-6
+
+[REQUIREMENT]
+UID: R-SET-2
+STATUS: Implemented
+PRIORITY: Must
+TITLE: What belongs to the user stays
+STATEMENT: >>>
+Settings, notes, project folders, FIELD.md and the register shall stay as they are, also after a second installation and when files are links.
+<<<
+VERIFICATION: >>>
+Automated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-6
+- TYPE: Parent
+  VALUE: N-8
+
+[REQUIREMENT]
+UID: R-SET-3
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Removing leaves the data
+STATEMENT: >>>
+Removing shall take out all additions in ~/.claude and leave the register and the data, also when ~/ledger was deleted before.
+<<<
+VERIFICATION: >>>
+Automated, compared byte for byte.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-6
+
+[REQUIREMENT]
+UID: R-SET-4
+STATUS: Implemented
+PRIORITY: Should
+TITLE: Hooks can be switched off
+STATEMENT: >>>
+All hooks of Kandra shall be switched off and on with one command, without touching other hooks.
+<<<
+VERIFICATION: >>>
+Automated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-6
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: How the AI works
+
+[REQUIREMENT]
+UID: R-AI-1
+STATUS: Implemented
+PRIORITY: Must
+TITLE: The critic comes first
+STATEMENT: >>>
+The AI shall not tell the scientist a result before the critic has reviewed it.
+<<<
+INSTRUCTED_IN: claude/CLAUDE-block.md: **Critic first.**
+VERIFICATION: >>>
+By hand. Often followed, not always.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-3
+
+[REQUIREMENT]
+UID: R-AI-2
+STATUS: Implemented
+PRIORITY: Must
+TITLE: A yes before a definition is used
+STATEMENT: >>>
+The AI shall show a definition with its numbers and wait for the yes of the scientist before the analysis.
+<<<
+INSTRUCTED_IN: claude/CLAUDE-block.md: wait for the scientist's yes.
+VERIFICATION: >>>
+By hand. Not followed in the test runs.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-3
+
+[REQUIREMENT]
+UID: R-AI-3
+STATUS: Implemented
+PRIORITY: Must
+TITLE: No invented numbers
+STATEMENT: >>>
+Each number in an answer shall have a named source.
+<<<
+INSTRUCTED_IN: claude/CLAUDE-block.md: **No invented numbers.**
+VERIFICATION: >>>
+By hand.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-3
+
+[REQUIREMENT]
+UID: R-AI-4
+STATUS: Implemented
+PRIORITY: Must
+TITLE: A doubt is not new data
+STATEMENT: >>>
+When the scientist doubts a reviewed result, the AI shall give the reasons in the register and change the conclusion only after new data or a new review.
+<<<
+INSTRUCTED_IN: claude/CLAUDE-block.md: **Pushback.**
+VERIFICATION: >>>
+By hand.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-3
+
+[REQUIREMENT]
+UID: R-AI-5
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Separate tasks
+STATEMENT: >>>
+Six agents shall have separate tasks: data, search, analysis, interpretation, review and documentation. None shall start another one.
+<<<
+INSTRUCTED_IN: claude/CLAUDE-block.md: **Use the lab-* agents**
+VERIFICATION: >>>
+Automated for the tools of the agents. How they work together was checked by hand.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-3
+
+[REQUIREMENT]
+UID: R-AI-6
+STATUS: Implemented
+PRIORITY: Must
+TITLE: The subject is in one file
+STATEMENT: >>>
+Each agent shall read FIELD.md for the subject and STANDARDS.md for the statistics.
+<<<
+INSTRUCTED_IN: ledger/INTERFACES.md: Every agent reads both first.
+VERIFICATION: >>>
+Automated: each agent file names both.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-8
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: The repository
+
+[REQUIREMENT]
+UID: R-QUA-1
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Try it without an account
+STATEMENT: >>>
+A demo shall show the main idea with the real scripts, without an account, without cost and without a change outside a temporary folder. The main picture shall be drawn from its output.
+<<<
+VERIFICATION: >>>
+Automated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-7
+
+[REQUIREMENT]
+UID: R-QUA-2
+STATUS: Implemented
+PRIORITY: Must
+TITLE: No private data
+STATEMENT: >>>
+Files with personal paths, addresses, keys or private words shall be found before they are published.
+<<<
+VERIFICATION: >>>
+Automated for patterns and a private word list. A person has to read for what patterns do not find.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-7
+
+[REQUIREMENT]
+UID: R-QUA-3
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Each requirement has code and a test
+STATEMENT: >>>
+Each built requirement shall be linked to code, and to a test or a result by hand. One that was never checked shall be named. Each code file shall belong to one component of the architecture.
+<<<
+VERIFICATION: >>>
+Automated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-7
+
+[REQUIREMENT]
+UID: R-QUA-4
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Runs with plain Python
+STATEMENT: >>>
+The scripts shall need Python 3.9 or newer and nothing else.
+<<<
+VERIFICATION: >>>
+Automated, on the oldest and the newest version.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-6
+- TYPE: Parent
+  VALUE: N-7
+
+[REQUIREMENT]
+UID: R-REP-1
+STATUS: Draft
+PRIORITY: Should
+TITLE: Run a finding again
+STATEMENT: >>>
+Before a result goes into a paper, its scripts shall be run again and the numbers compared.
+<<<
+VERIFICATION: >>>
+Not built.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-1
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: What it is not for
+
+[NON_REQUIREMENT]
+UID: X-1
+TITLE: No protection against intent
+STATEMENT: >>>
+The guards stop accidents. A person or a program that wants to change the data can do it.
+<<<
+
+[NON_REQUIREMENT]
+UID: X-2
+TITLE: No discoveries by itself
+STATEMENT: >>>
+Kandra works on the questions of a scientist. It does not invent research questions. It looks into the literature only to explain a result.
+<<<
+
+[NON_REQUIREMENT]
+UID: X-3
+TITLE: One user, Linux
+STATEMENT: >>>
+Several users, macOS and Windows are not supported.
+<<<
+
+[NON_REQUIREMENT]
+UID: X-4
+TITLE: No proof of truth
+STATEMENT: >>>
+Critic-reviewed means that an AI reviewed the result. It does not mean confirmed.
+<<<
+
+[[/SECTION]]

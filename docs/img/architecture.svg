@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 470" width="980" height="470" role="img" aria-labelledby="title desc">
+<!-- figure-style:start -->
+<style>
+  /* Roles: blue = AI agents, amber = humans, green = automatic or passed, neutral = code and infrastructure, grey dashed = planned or optional */
+  .bg { fill: #ffffff; }
+  .grp { fill: #f4f6fb; stroke: #c9d1e3; stroke-width: 1.5; }
+  .box { fill: #ffffff; stroke: #c9d1e3; stroke-width: 1.5; }
+  .gate { fill: #ffffff; stroke: #0d1b4a; stroke-width: 1.5; }
+  .store { fill: #ffffff; stroke: #0d1b4a; stroke-width: 1.5; }
+  .agent { fill: #e6edff; stroke: #2f62e8; stroke-width: 1.5; }
+  .agent-in { fill: #ffffff; stroke: #2f62e8; stroke-width: 1.2; }
+  .human { fill: #fff1d9; stroke: #b86a00; stroke-width: 1.5; }
+  .ok { fill: #dcf7ea; stroke: #0b8f55; stroke-width: 1.5; }
+  .plan { fill: none; stroke: #8a93ab; stroke-width: 1.5; stroke-dasharray: 5 4; }
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; fill: #0d1b4a; }
+  .t { font-size: 13px; }
+  .b { font-size: 14px; font-weight: 600; }
+  .h1 { font-size: 16px; font-weight: 700; }
+  .s { font-size: 11.5px; fill: #566180; }
+  .m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; fill: #566180; }
+  .c-agent { fill: #2f62e8; } .c-human { fill: #b86a00; } .c-ok { fill: #0b8f55; } .c-plan { fill: #8a93ab; }
+  .a { stroke: #0d1b4a; stroke-width: 1.5; fill: none; }
+  .a-agent { stroke: #2f62e8; stroke-width: 1.8; fill: none; }
+  .a-human { stroke: #b86a00; stroke-width: 1.8; fill: none; }
+  .a-ok { stroke: #0b8f55; stroke-width: 1.8; fill: none; }
+  .a-plan { stroke: #8a93ab; stroke-width: 1.5; fill: none; }
+  .dash { stroke-dasharray: 5 4; }
+  .hd { fill: #0d1b4a; } .hd-agent { fill: #2f62e8; } .hd-human { fill: #b86a00; } .hd-ok { fill: #0b8f55; } .hd-plan { fill: #8a93ab; }
+  @media (prefers-color-scheme: dark) {
+    .bg { fill: #0d1117; }
+    .grp { fill: #151b2e; stroke: #30363d; }
+    .box, .gate, .store, .agent-in { fill: #0d1117; }
+    .box { stroke: #30363d; }
+    .gate, .store { stroke: #e6edf3; }
+    .agent { fill: #172554; stroke: #82a6ff; } .agent-in { stroke: #82a6ff; }
+    .human { fill: #3a2a0c; stroke: #ffbf55; }
+    .ok { fill: #0f3a2a; stroke: #3ee39a; }
+    .plan { stroke: #7480a3; }
+    text { fill: #e6edf3; }
+    .s, .m { fill: #9ba7c0; }
+    .c-agent { fill: #82a6ff; } .c-human { fill: #ffbf55; } .c-ok { fill: #3ee39a; } .c-plan { fill: #7480a3; }
+    .a { stroke: #e6edf3; } .a-agent { stroke: #82a6ff; } .a-human { stroke: #ffbf55; } .a-ok { stroke: #3ee39a; } .a-plan { stroke: #7480a3; }
+    .hd { fill: #e6edf3; } .hd-agent { fill: #82a6ff; } .hd-human { fill: #ffbf55; } .hd-ok { fill: #3ee39a; } .hd-plan { fill: #7480a3; }
+  }
+</style>
+<!-- figure-style:end -->
+<title id="title">The parts of Kandra</title>
+<desc id="desc">The scientist writes to Claude Code. Claude Code reads the instructions, starts the hooks at fixed moments and runs the scripts. Hooks and scripts use the register. The scripts also use the data store and write the backup to another disk.</desc>
+<rect class="bg" x="0" y="0" width="980" height="470"/>
+<rect class="grp" x="296" y="20" width="664" height="330" rx="12"/>
+<text class="h1" x="314" y="46">Kandra</text>
+<rect class="human" x="20" y="60" width="180" height="64" rx="8"/>
+<text class="b" x="34" y="84">Scientist</text>
+<text class="s" x="34" y="103">asks, decides, reads lists</text>
+<rect class="agent" x="20" y="214" width="180" height="82" rx="8"/>
+<text class="b" x="34" y="238">Claude Code</text>
+<text class="s" x="34" y="257">the AI works here,</text>
+<text class="s" x="34" y="274">not a part of Kandra</text>
+<rect class="box" x="330" y="62" width="200" height="72" rx="8"/>
+<text class="b" x="344" y="86">Instructions</text>
+<text class="s" x="344" y="105">rules, 6 agents, 2 workflows</text>
+<text class="s" x="344" y="122">in ~/.claude</text>
+<rect class="box" x="330" y="168" width="200" height="72" rx="8"/>
+<text class="b" x="344" y="192">Hooks</text>
+<text class="s" x="344" y="211">start card, reminders,</text>
+<text class="s" x="344" y="228">three guards</text>
+<rect class="box" x="330" y="262" width="200" height="72" rx="8"/>
+<text class="b" x="344" y="286">Scripts</text>
+<text class="s" x="344" y="305">write, work out the status,</text>
+<text class="s" x="344" y="322">plan card, data</text>
+<rect class="store" x="690" y="120" width="240" height="82" rx="8"/>
+<text class="b" x="704" y="144">Register</text>
+<text class="s" x="704" y="163">results, decisions, experiments,</text>
+<text class="s" x="704" y="180">talks, checksums. In ~/ledger</text>
+<rect class="store" x="690" y="252" width="240" height="82" rx="8"/>
+<text class="b" x="704" y="276">Data store</text>
+<text class="s" x="704" y="295">raw, provider, external,</text>
+<text class="s" x="704" y="312">read-only. In ~/shared_data</text>
+<rect class="plan" x="690" y="384" width="240" height="64" rx="8"/>
+<text class="b" x="704" y="408">Backup disk</text>
+<text class="s" x="704" y="427">register and tiers 1 and 2</text>
+<path class="a-human" d="M110,124 V203"/>
+<polygon class="hd-human" points="110,212 105,203 115,203"/>
+<text class="s" x="118" y="172">writes sentences</text>
+<path class="a-agent" d="M200,232 H224 V98 H320"/>
+<polygon class="hd-agent" points="329,98 320,93 320,103"/>
+<text class="s" x="246" y="90">reads</text>
+<path class="a-agent" d="M200,250 H236 V204 H320"/>
+<polygon class="hd-agent" points="329,204 320,199 320,209"/>
+<text class="s" x="246" y="196">starts</text>
+<path class="a-agent" d="M200,274 H236 V300 H320"/>
+<polygon class="hd-agent" points="329,300 320,295 320,305"/>
+<text class="s" x="246" y="318">runs</text>
+<path class="a" d="M530,204 H560 V160 H680"/>
+<polygon class="hd" points="689,160 680,155 680,165"/>
+<text class="s" x="566" y="152">read, add messages</text>
+<path class="a" d="M530,286 H600 V184 H680"/>
+<polygon class="hd" points="689,184 680,179 680,189"/>
+<text class="s" x="606" y="214">read, add rows</text>
+<path class="a" d="M530,304 H680"/>
+<polygon class="hd" points="689,304 680,299 680,309"/>
+<text class="s" x="546" y="322">copy, compare</text>
+<path class="a" d="M430,334 V416 H680"/>
+<polygon class="hd" points="689,416 680,411 680,421"/>
+<text class="s" x="546" y="408">copy when asked</text>
+</svg>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kandra: a research assistant for Claude Code that remembers which results still hold</title>
+<meta name="description" content="Kandra analyses a scientist's own data and keeps results, decisions and data files in a register. When one changes, the registered results that depend on it are marked.">
+<meta property="og:title" content="Kandra">
+<meta property="og:description" content="A research assistant for Claude Code that remembers which results still hold.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://otherland223.github.io/kandra/">
+<meta property="og:image" content="https://otherland223.github.io/kandra/img/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root { --paper: #f6f4ec; --ink: #1d2a22; --soft: #56635a; --line: #c9cdbf; --leaf: #1f6b43; --amber: #8a4f00; --card: #fffdf6; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root { --paper: #121914; --ink: #e8ece4; --soft: #a9b5ab; --line: #35423a; --leaf: #7fd3a1; --amber: #f0b45c; --card: #19221c; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 Georgia, "Iowan Old Style", "Noto Serif", serif; }
+main, footer { max-width: 62rem; margin: 0 auto; padding: 0 1.25rem; }
+h1 { font-size: clamp(2rem, 6vw, 3.6rem); line-height: 1.1; font-weight: 500; margin: .4em 0 .4em; max-width: 17em; text-wrap: balance; }
+h2 { font-size: 1.6rem; font-weight: 500; line-height: 1.25; margin: 0 0 .5rem; }
+p { max-width: 40rem; margin: 0 0 1rem; }
+.name { padding-top: 2.5rem; margin: 0; font-size: 1.25rem; color: var(--leaf); }
+a { color: var(--leaf); } a:focus-visible, pre:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+.go { display: inline-block; background: var(--leaf); color: var(--paper); padding: .7rem 1.4rem; text-decoration: none; border-radius: .3rem; margin: .5rem 1rem 1rem 0; }
+figure { margin: 2rem 0 3rem; } figure img { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 12px; }
+figcaption { color: var(--soft); font-size: .95rem; margin-top: .6rem; }
+section { border-top: 1px solid var(--line); padding: 2.5rem 0; }
+dl { margin: 0; display: grid; grid-template-columns: 10rem 1fr; gap: .6rem 1.5rem; } dt { color: var(--amber); } dd { margin: 0; }
+pre { background: var(--card); border: 1px solid var(--line); border-radius: .3rem; padding: 1rem; overflow-x: auto; font: .95rem/1.5 ui-monospace, Menlo, Consolas, monospace; }
+footer { border-top: 1px solid var(--line); padding-top: 1.5rem; padding-bottom: 3rem; } footer a { margin-right: 1.2rem; }
+@media (max-width: 600px) { dl { grid-template-columns: 1fr; gap: 0; } dd { margin-bottom: 1rem; } figure img { max-width: 360px; margin: 0 auto; } }
+</style>
+</head>
+<body>
+<main>
+<p class="name">Kandra</p>
+<h1>A research assistant for Claude Code that remembers which results still hold</h1>
+<p>It analyses your own data and keeps a register of results, decisions and data files. When you exclude samples months later, the registered results that depend on them are marked as withdrawn or provisional.</p>
+<a class="go" href="#try">Try it</a> <a href="https://github.com/otherland223/kandra#readme">Read more on GitHub</a>
+<figure>
+<picture><source media="(max-width: 600px)" srcset="img/main-narrow.svg"><img src="img/main.svg" width="980" height="376" alt="Three reviewed results. After a decision of the scientist and a changed data file, one is withdrawn and two are provisional."></picture>
+<figcaption>Drawn from the output of the demo. The greenhouse study is invented.</figcaption>
+</figure>
+<section>
+<h2>You find out when a data file has changed</h2>
+<p>Each registered file has a checksum, an origin and a tier. The tier says how bad it would be to lose it.</p>
+<dl><dt>1 raw</dt><dd>Made in your lab. Nobody else has it.</dd><dt>2 provider</dt><dd>From a company or a collaborator, who may no longer have it.</dd><dt>3 external</dt><dd>Public. It can be downloaded again.</dd><dt>4 derived</dt><dd>Computed. A script makes it again.</dd></dl>
+</section>
+<section>
+<h2>"Reviewed" needs a review</h2>
+<p>A separate AI agent, the critic, judges a result against a criterion that was fixed before the analysis. The register accepts "critic-reviewed" only with its written verdict. A request with words such as "expected" is refused, so the critic is less likely to learn what you hope for.</p>
+</section>
+<section>
+<h2>What it cannot promise</h2>
+<p>The register is code, but the AI follows instructions, and in test runs it did not always do so. A reviewed result is not a confirmed one. The data store has been tested with invented files only. Kandra runs on Linux, for one person.</p>
+</section>
+<section id="try">
+<h2>Try it</h2>
+<p>The demo needs Python 3.9 and bash. It needs no account, starts no AI, and works in a temporary folder.</p>
+<pre tabindex="0" aria-label="Commands"><code>git clone https://github.com/otherland223/kandra
+cd kandra
+python3 demo/demo.py</code></pre>
+</section>
+</main>
+<footer><a href="https://github.com/otherland223/kandra">GitHub</a><a href="https://github.com/otherland223/kandra/blob/main/docs/how-it-works.md">How it works</a><a href="https://github.com/otherland223/kandra/blob/main/docs/evaluation.md">What was tested</a>
+<a href="requirements/index.html">Requirements and architecture</a></footer>
+</body>
+</html>

@@ -1,0 +1,599 @@
+[DOCUMENT]
+MID: 21e4c38b002c4a178f8c3f078d022bc5
+TITLE: Kandra architecture
+VERSION: 0.6.0
+OPTIONS:
+  VIEW_STYLE: Table
+  NODE_IN_TOC: True
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: TEXT
+  FIELDS:
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+- TAG: PERSON
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+- TAG: OUTSIDE
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+- TAG: ELEMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: C4_LEVEL
+    TYPE: SingleChoice(System, Container, Component)
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: SOURCE
+    TYPE: String
+    REQUIRED: False
+  RELATIONS:
+  - TYPE: Parent
+  - TYPE: Parent
+    ROLE: Allocated
+    REVERSE_ROLE: Allocated to
+  - TYPE: File
+- TAG: DECISION
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: REASON
+    TYPE: String
+    REQUIRED: True
+  - TITLE: PRICE
+    TYPE: String
+    REQUIRED: True
+
+[[SECTION]]
+TITLE: How to read this document
+
+[TEXT]
+STATEMENT: >>>
+The levels are those of the C4 model (c4model.com). Each element has one level, and its parent is one level up.
+
+- **System**: Kandra as a whole.
+- **Container**: something that runs or stores data on its own. This does not mean Docker.
+- **Component**: a part with one job inside one container. SOURCE names its files.
+- **Code** is the fourth level: the files themselves. They are linked and not described here.
+
+The chapters after the elements are views in the sense of ISO/IEC/IEEE 42010. Each one answers the question of one kind of reader. tests/trace.py fails when a parent has the wrong level, when a file does not exist, or when a code file is in no component or in two.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Context: who uses it
+
+[TEXT]
+STATEMENT: >>>
+.. image:: _assets/architecture.svg
+   :alt: The scientist writes to Claude Code. Claude Code reads the instructions, starts the hooks and runs the scripts. Hooks and scripts use the register. The scripts also use the data store and the backup disk.
+
+An arrow points from the part that acts to the part that is used. The five boxes inside the frame are containers. The installer and the tests are not in the picture.
+<<<
+
+[PERSON]
+UID: PER-1
+TITLE: Scientist
+STATEMENT: >>>
+Asks the questions, decides, and reads the lists. Writes normal sentences to Claude Code and does not need the commands.
+<<<
+
+[PERSON]
+UID: PER-2
+TITLE: Maintainer of a lab system
+STATEMENT: >>>
+Installs Kandra, writes FIELD.md, connects the backup disk.
+<<<
+
+[OUTSIDE]
+UID: OUT-1
+TITLE: Claude Code
+STATEMENT: >>>
+The program from Anthropic in which the AI works. It reads the instructions, runs the hooks at fixed moments, and sends the conversation and what the AI reads to the provider of the model.
+<<<
+
+[OUTSIDE]
+UID: OUT-2
+TITLE: Backup disk
+STATEMENT: >>>
+A folder on another disk. Kandra writes to it only when a backup is started.
+<<<
+
+[ELEMENT]
+UID: SYS
+C4_LEVEL: System
+TITLE: Kandra
+STATEMENT: >>>
+Keeps track of which research results still hold, for one scientist on one Linux computer, inside Claude Code.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Containers and components
+
+[ELEMENT]
+UID: CON-TEXT
+C4_LEVEL: Container
+TITLE: Instructions for the AI
+STATEMENT: >>>
+Text files in ~/.claude, read by Claude Code. They are the only part that says how the AI should think. Nothing enforces them.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS
+
+[ELEMENT]
+UID: COM-RULES
+C4_LEVEL: Component
+TITLE: Rules block
+STATEMENT: >>>
+The rules for the main conversation: which way of working fits to which request, and what the AI may say when.
+<<<
+SOURCE: claude/CLAUDE-block.md
+RELATIONS:
+- TYPE: Parent
+  VALUE: CON-TEXT
+
+[ELEMENT]
+UID: COM-AGENTS
+C4_LEVEL: Component
+TITLE: Six agents
+STATEMENT: >>>
+One task each, with their own list of allowed tools. They exchange files in the work folder and not messages, so that each step can be read later.
+<<<
+SOURCE: claude/agents/
+RELATIONS:
+- TYPE: Parent
+  VALUE: CON-TEXT
+
+[ELEMENT]
+UID: COM-SKILLS
+C4_LEVEL: Component
+TITLE: Two workflows
+STATEMENT: >>>
+The steps for a large research question and for a specific one.
+<<<
+SOURCE: claude/skills/
+RELATIONS:
+- TYPE: Parent
+  VALUE: CON-TEXT
+
+[ELEMENT]
+UID: COM-STANDARDS
+C4_LEVEL: Component
+TITLE: Standards and subject
+STATEMENT: >>>
+The names of files and fields, the rules of statistics, and the subject of the scientist.
+<<<
+SOURCE: ledger/INTERFACES.md, ledger/STANDARDS.md, ledger/FIELD.md
+RELATIONS:
+- TYPE: Parent
+  VALUE: CON-TEXT
+
+[ELEMENT]
+UID: CON-HOOKS
+C4_LEVEL: Container
+TITLE: Hooks
+STATEMENT: >>>
+Small programs. Claude Code starts one process for each event and gives it the event as JSON. The answer is a text for the AI or a refusal.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS
+
+[ELEMENT]
+UID: COM-SESSION
+C4_LEVEL: Component
+TITLE: Session hooks
+STATEMENT: >>>
+Show the start card, store the messages, give reminders, and note the files that were made.
+<<<
+SOURCE: ledger/hooks/session_card.py, ledger/hooks/pi_prompt.py, ledger/hooks/captured.py
+RELATIONS:
+- TYPE: Parent
+  VALUE: CON-HOOKS
+
+[ELEMENT]
+UID: COM-GUARDS
+C4_LEVEL: Component
+TITLE: Guards
+STATEMENT: >>>
+Refuse three things: a critic with a hint, reading findings of other projects, and changing registered data. The data guard splits a command into words like a shell does, and follows cd, variables and loops.
+<<<
+SOURCE: ledger/hooks/agent_guard.py, ledger/hooks/scope_guard.py, ledger/hooks/store_guard.py
+RELATIONS:
+- TYPE: Parent
+  VALUE: CON-HOOKS
+
+[ELEMENT]
+UID: COM-SAFE
+C4_LEVEL: Component
+TITLE: Frame of the hooks
+STATEMENT: >>>
+Reads the event, catches each error, writes it to the log and lets the action pass.
+<<<
+SOURCE: ledger/hooks/_safe.py
+RELATIONS:
+- TYPE: Parent
+  VALUE: CON-HOOKS
+
+[ELEMENT]
+UID: CON-SCRIPTS
+C4_LEVEL: Container
+TITLE: Scripts
+STATEMENT: >>>
+Command-line programs. The AI runs them, and a person can run them too. Each run is one process that reads the register, writes and ends.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS
+
+[ELEMENT]
+UID: COM-WRITE
+C4_LEVEL: Component
+TITLE: Write to the register
+STATEMENT: >>>
+The only way to add results, decisions, experiments and outputs. Checks ids, definitions and reviews first.
+<<<
+SOURCE: ledger/ledger_add.py
+RELATIONS:
+- TYPE: Parent
+  VALUE: CON-SCRIPTS
+
+[ELEMENT]
+UID: COM-STATUS
+C4_LEVEL: Component
+TITLE: Work out the status
+STATEMENT: >>>
+Computes the status of each result from all registers and writes the lists for people. Nothing is stored that could be computed.
+<<<
+SOURCE: ledger/ledger_check.py, ledger/finding_docs.py
+RELATIONS:
+- TYPE: Parent
+  VALUE: CON-SCRIPTS
+
+[ELEMENT]
+UID: COM-LOOKUP
+C4_LEVEL: Component
+TITLE: Look up
+STATEMENT: >>>
+Finds results, decisions, experiments and methods, and leaves out what is hidden.
+<<<
+SOURCE: ledger/ledger_query.py
+RELATIONS:
+- TYPE: Parent
+  VALUE: CON-SCRIPTS
+
+[ELEMENT]
+UID: COM-SCOPE
+C4_LEVEL: Component
+TITLE: Visibility
+STATEMENT: >>>
+Knows which project a session belongs to and what it may see.
+<<<
+SOURCE: ledger/scope.py
+RELATIONS:
+- TYPE: Parent
+  VALUE: CON-SCRIPTS
+
+[ELEMENT]
+UID: COM-PLAN
+C4_LEVEL: Component
+TITLE: Plan card
+STATEMENT: >>>
+Compares what was asked for with the files and the register. Also makes the handover.
+<<<
+SOURCE: ledger/plan_card.py, ledger/evidence.py, ledger/handover.py
+RELATIONS:
+- TYPE: Parent
+  VALUE: CON-SCRIPTS
+
+[ELEMENT]
+UID: COM-DATA
+C4_LEVEL: Component
+TITLE: Data store commands
+STATEMENT: >>>
+Registers, finds, checks and backs up data files.
+<<<
+SOURCE: ledger/data_store.py
+RELATIONS:
+- TYPE: Parent
+  VALUE: CON-SCRIPTS
+
+[ELEMENT]
+UID: COM-COMMON
+C4_LEVEL: Component
+TITLE: Shared code
+STATEMENT: >>>
+Reading and adding rows with a lock, names of the fields, order of the statuses.
+<<<
+SOURCE: ledger/labcommon.py, ledger/schema.py
+RELATIONS:
+- TYPE: Parent
+  VALUE: CON-SCRIPTS
+
+[ELEMENT]
+UID: CON-REG
+C4_LEVEL: Container
+TITLE: Register
+STATEMENT: >>>
+The folder ~/ledger: CSV files that only grow, settings, and lists that are written new by each check.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS
+
+[ELEMENT]
+UID: COM-REGFILES
+C4_LEVEL: Component
+TITLE: Register files
+STATEMENT: >>>
+results.csv, decisions.csv, experiments.csv, outputs.csv and CATALOGUE.csv are the record. FINDINGS.md and STALE.md are made from them and can be deleted. pi_prompts.csv and captured.csv are logs.
+<<<
+SOURCE: ledger/config.json
+RELATIONS:
+- TYPE: Parent
+  VALUE: CON-REG
+
+[ELEMENT]
+UID: CON-STORE
+C4_LEVEL: Container
+TITLE: Data store
+STATEMENT: >>>
+The folder ~/shared_data with raw, provider and external. The files are read-only. The scripts of the scientist read them in place.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS
+
+[ELEMENT]
+UID: CON-INSTALL
+C4_LEVEL: Container
+TITLE: Installer
+STATEMENT: >>>
+Runs once. Copies files, adds the rules block and the hooks, and takes them out again.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS
+
+[ELEMENT]
+UID: COM-INSTALL
+C4_LEVEL: Component
+TITLE: Install and remove
+STATEMENT: >>>
+Tests the hooks first and changes only its own entries in the settings.
+<<<
+SOURCE: install.sh, uninstall.sh, ledger/settings_merge.py, ledger/hooks_off.py
+RELATIONS:
+- TYPE: Parent
+  VALUE: CON-INSTALL
+
+[ELEMENT]
+UID: CON-REPO
+C4_LEVEL: Container
+TITLE: Proof and pages
+STATEMENT: >>>
+Runs on the computer of a developer and on GitHub. The installer uses one part of it, the test of the hooks.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS
+
+[ELEMENT]
+UID: COM-DEMO
+C4_LEVEL: Component
+TITLE: Demo and pictures
+STATEMENT: >>>
+Plays one case with the real scripts, and draws the main picture from its output.
+<<<
+SOURCE: demo/, docs/img/make_main.py
+RELATIONS:
+- TYPE: Parent
+  VALUE: CON-REPO
+
+[ELEMENT]
+UID: COM-TESTS
+C4_LEVEL: Component
+TITLE: Tests and checks
+STATEMENT: >>>
+Tests in temporary home folders, quick checks of texts, and the link from requirements to code.
+<<<
+SOURCE: tests/
+RELATIONS:
+- TYPE: Parent
+  VALUE: CON-REPO
+
+[ELEMENT]
+UID: COM-PAGES
+C4_LEVEL: Component
+TITLE: Pages
+STATEMENT: >>>
+The start page and these documents.
+<<<
+SOURCE: docs/site/build.sh, docs/requirements/render.sh, docs/requirements/strictdoc_config.py
+RELATIONS:
+- TYPE: Parent
+  VALUE: CON-REPO
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Flow: a decision reaches a talk
+
+[TEXT]
+STATEMENT: >>>
+For the reader who asks what happens after "ignore the samples from bench 2".
+
+1. The scientist writes the sentence. The session hook stores it and reminds the AI that it sounds like a decision.
+2. The AI runs `ledger_add.py decision` with the sentence, the effect and the words "bench 2". The script finds the results that fit in all projects and adds one row to decisions.csv.
+3. The AI runs `ledger_check.py`. It reads all registers, gives the named results the new status, and repeats the step for results that build on them until nothing changes.
+4. It writes FINDINGS.md and STALE.md. STALE.md has the talks and manuscripts that cite one of these results.
+5. The next session starts with a card that says so, even when the AI remembers nothing.
+
+Steps 2 and 3 depend on the AI. Step 1 makes it likely, but does not guarantee it.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Flow: a data file changes
+
+[TEXT]
+STATEMENT: >>>
+1. `data_store.py add` copies the file, compares the checksum and adds a row with it to CATALOGUE.csv.
+2. The guard refuses commands of the AI that would change the file. It does not see what a program does from inside.
+3. `data_store.py check` compares again. It stores what is wrong in its state file and starts `ledger_check.py`.
+4. Results whose experiment has the file become provisional.
+5. After a decision with the effect "corrected" the new file is registered. Results from before stay provisional, because they were computed with the old one.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Deployment: where things are
+
+[TEXT]
+STATEMENT: >>>
+For the reader who installs or removes it. Everything is on one computer and belongs to one user. There is no server and no background process.
+
+- `~/.claude/CLAUDE.md`, `agents/`, `skills/`, `settings.json`: instructions and hook entries
+- `~/ledger/`: scripts, hooks, register, settings and backups of changed settings
+- `~/shared_data/`: raw, provider, external, and replaced files
+- `~/PROJECT/`: the folders of the scientist with data, analysis, findings and reports. Installing does not touch them
+- a folder on another disk: backup of the register and of tiers 1 and 2
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Privacy: what leaves the computer
+
+[TEXT]
+STATEMENT: >>>
+For the reader who is responsible for the data.
+
+- The scripts and hooks open no network connection.
+- Claude Code sends the conversation and everything that the AI reads to the provider of the model. This can be the content of data files.
+- The discovery agent can search the web, so words from a question can reach a search engine.
+- pi_prompts.csv has each message of the scientist word for word. It stays in ~/ledger and is left out of the backup.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Decisions
+
+[DECISION]
+UID: DEC-1
+TITLE: CSV files and no database
+STATEMENT: >>>
+The register is CSV.
+<<<
+REASON: >>>
+A scientist can read it in any program, also in ten years, and it works without an installation.
+<<<
+PRICE: >>>
+No transactions. A lock file protects writers, and a spreadsheet can damage the format when the file is saved from it.
+<<<
+
+[DECISION]
+UID: DEC-2
+TITLE: Status is computed, not stored
+STATEMENT: >>>
+The register keeps what was said about a result: its last own status, decisions and reviews. The status that people see is worked out from all of them each time.
+<<<
+REASON: >>>
+A stored status gets old without anybody noticing. That is the problem which Kandra is made for.
+<<<
+PRICE: >>>
+Each check reads everything. With 9,000 rows this takes seconds.
+<<<
+
+[DECISION]
+UID: DEC-3
+TITLE: Hooks let the action pass when they fail
+STATEMENT: >>>
+An error in a hook does not stop the work.
+<<<
+REASON: >>>
+A guard that blocks everything because of its own error would be switched off.
+<<<
+PRICE: >>>
+A guard can be off. The start card names errors of the last day.
+<<<
+
+[DECISION]
+UID: DEC-4
+TITLE: The guard reads the text of commands
+STATEMENT: >>>
+Commands are split and followed, not run in a sandbox.
+<<<
+REASON: >>>
+It works in each Claude Code session without another program.
+<<<
+PRICE: >>>
+It stops accidents only. Checksums find the rest later.
+<<<
+
+[DECISION]
+UID: DEC-5
+TITLE: Agents exchange files
+STATEMENT: >>>
+Each agent writes its result to the work folder.
+<<<
+REASON: >>>
+The criterion, the result and the review can be read months later and can be checked by code.
+<<<
+PRICE: >>>
+More files, and more tokens for reading them.
+<<<
+
+[DECISION]
+UID: DEC-6
+TITLE: Only the standard library
+STATEMENT: >>>
+No package has to be installed.
+<<<
+REASON: >>>
+A register for years should not break because of a package.
+<<<
+PRICE: >>>
+Some code is longer, for example the splitting of commands.
+<<<
+
+[[/SECTION]]

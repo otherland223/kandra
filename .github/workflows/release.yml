@@ -1,0 +1,24 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+  release:
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1      # v7.0.1
+      - name: The tag is the newest version in the list of changes
+        run: |
+          grep -m1 '^## ' CHANGELOG.md | grep "^## ${GITHUB_REF_NAME#v}, " | grep -v "not released"
+          awk '/^## /{n++; next} n==1' CHANGELOG.md > notes.md && cat notes.md
+      - run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "Kandra ${GITHUB_REF_NAME#v}" --notes-file notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}

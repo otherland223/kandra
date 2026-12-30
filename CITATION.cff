@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+title: Kandra
+message: If you use Kandra in your research, please cite it.
+type: software
+authors:
+  - name: Kandra contributors
+version: 0.6.0
+license: MIT
+repository-code: https://github.com/otherland223/kandra

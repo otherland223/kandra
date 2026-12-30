@@ -1,0 +1,28 @@
+{
+  "lab_root": "",
+  "synthesis_projects": [],
+  "linked_projects": {},
+  "lab_level": [
+    "shared_data",
+    "ledger",
+    ".claude"
+  ],
+  "hidden_dirs": [
+    "findings",
+    "reports",
+    "analysis/working"
+  ],
+  "hidden_name_patterns": [
+    "PI_context",
+    "JOURNAL",
+    "_findings.md"
+  ],
+  "cues": {},
+  "hidden_ledger_files": [
+    "OVERVIEW.txt",
+    "results.csv",
+    "FINDINGS.md",
+    "STALE.md",
+    "STALE_brief.txt"
+  ]
+}
