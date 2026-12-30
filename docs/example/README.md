@@ -29,7 +29,15 @@ All four built-in values lie inside the intervals. The first estimate is about a
 - **The test could not fail any more.** The open look had already calculated the same differences and intervals that were tested later. The criterion was written down before the test, but after these numbers were known. Before the yes, Kandra said only that the first look had shown numbers, not that they were the same ones. The critic found this, and the draft says it. Only new plants could confirm the result.
 - **Two results depend on leaving out bench 3.** With it, the dry mass effect and the variety difference in leaf area would not be detected. The broken lamp is a good reason, but the bench was left out after the first look. The variety difference is also fragile: it holds in only two of the five runs that leave out one more bench.
 - **The critic could not read a whole claim.** The register command shows the first 120 characters, and a hook refused the register file as if it belonged to another project.
+- **Nobody read the corrected draft again.** The critic had asked for changes, and its first verdict was the last one.
 - Arcs, a synthesis of several results, and a decision after the paper did not come up in this run.
+
+## Repeated in part with 0.7.1
+
+Version 0.7.1 was made to correct three of these: the first look, the cut claims and the missing second reading. Two short runs on the same day, for 3.75 US dollars together, tried this with the same data.
+
+- **From the raw files to the plan:** the first look had no intervals, no p-values and no comparison with and without bench 3. It still showed direction and rough size, also for each bench, so only new plants can confirm the result. Before the yes, the card and the answer said that these data cannot confirm what the look had shown. The tests themselves were not run again.
+- **A second version of the draft:** the critic read the three claims in full, asked for changes, read the corrected draft again and accepted it. It could not read a long decision in full. That was corrected afterwards and is covered by an automatic test only.
 
 ## The files
 

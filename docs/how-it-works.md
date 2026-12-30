@@ -31,7 +31,7 @@ The register only knows links that were written down. A result that is registere
 | Agent | Does | Does not |
 |---|---|---|
 | data engineer | finds, checks and cleans data, shows how it understood a definition | statistics |
-| explorer | looks for signals, exceptions and missing effects when there is no question yet | claim that they are true |
+| explorer | looks for signals, exceptions and missing effects when there is no question yet | claim that they are true, or test them. A test on the same data could then no longer fail |
 | analyst | runs the test that could disprove the idea first, then the analysis | interpret |
 | discovery | explains a result, always with other possible explanations | statistics |
 | critic | recalculates one number, looks for the strongest other explanation, gives a verdict | get told what was hoped for |
@@ -69,10 +69,10 @@ An arc is one line of research, made of questions that follow from each other. B
 2. The outline names the results that carry each section.
 3. Figures with several panels are put together from the figures of the findings.
 4. In the text every sentence with a result carries its id. References are only sources that were opened.
-5. `ledger_query.py --cited-in draft_v1.md` lists the status of each cited result, and sentences in Abstract and Results that have a number but no id. It does not find every one. The critic reads the draft too.
+5. `ledger_query.py --cited-in draft_v1.md` lists the status of each cited result, and sentences in Abstract and Results that have a number but no id. It does not find every one. The critic reads the draft too. After corrections it is told to read the whole draft again, up to three rounds. When the draft is registered, the command says if the last review did not accept it or if it was changed afterwards.
 6. The draft is registered. When a cited result falls later, the next `ledger_check.py` puts the draft on the start card. A new version replaces the old one with `--replaces`.
 
-The scientist checks the text and submits it. This workflow is new. It was tried once, with an [invented study](example/README.md), and not with a real paper yet.
+The scientist checks the text and submits it. This workflow is new. It was tried only with an [invented study](example/README.md), and not with a real paper yet.
 
 ## What the AI can see
 

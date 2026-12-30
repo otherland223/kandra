@@ -16,12 +16,13 @@ DIR/plan.json, written by the main thread:
    "rows": [{"id": "A1", "comparison": "…", "data": "…", "method": "…", "output": "what the scientist will get",
              "names": ["optional: words used for this row in file names"]}],
    "left_out": [{"what": "…", "why": "…"}], "limits": ["…"],
-   "existing_methods": [{"what": "… or 'none found: where you looked'", "reused": "yes|no", "why": "…"}]}
+   "existing_methods": [{"what": "… or 'none found: where you looked'", "reused": "yes|no", "why": "…"}],
+   "first_look": "only when an exploration.md exists and the plan uses other data: 'other data: which'"}
 Files and register sources that carry the row id (A1_screen.csv) link themselves. The state of a row comes from files and
 register; what was said and set is kept in ~/ledger/plan_log.jsonl (append-only).
 
 
-@relation(R-PLAN-1, R-PLAN-2, R-PLAN-3, R-PLAN-4, R-PLAN-6, scope=file)
+@relation(R-PLAN-1, R-PLAN-2, R-PLAN-3, R-PLAN-4, R-PLAN-6, R-PLAN-7, scope=file)
 """
 import argparse, contextlib, fcntl, glob, json, os, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -108,7 +109,8 @@ def key(d):
 def entries(plan):
     """Everything on the card that is not a row, as text: a filter added here after the scientist's reply must be visible."""
     return {"left_out": [norm(x.get("what")) + ": " + (norm(x.get("why")) or "no reason given") for x in plan["left_out"]],
-            "limits": [norm(x) for x in plan["limits"]]}
+            "limits": [norm(x) for x in plan["limits"]],
+            "first_look": [norm(plan["first_look"])] if plan.get("first_look") else []}
 
 
 class Plan:
@@ -261,6 +263,19 @@ class Plan:
                 out += [([r["id"]], E.hit_line(h)) for h in hits[:3]]
         return out
 
+    def first_look(self):
+        """The warning that a scan of this project came before the plan. Files decide, so it does not depend on anybody's memory."""
+        looks = [os.path.join(d, "exploration.md") for p in scope.family(self.folder.project)
+                 for d in [self.dir] + sorted(glob.glob(os.path.join(glob.escape(os.path.join(C.lab_root(), p)), "analysis", "*")))]
+        looks = list(dict.fromkeys(key(f) for f in looks if os.path.isfile(f)))
+        said = norm(self.plan.get("first_look"))
+        if not looks:
+            return ""
+        if re.match(r"(?i)other data: *\S", said):
+            return f"**First look:** {', '.join(looks)}. This plan uses {said}."
+        return (f"**A first look came before this plan** ({', '.join(looks)}). A test on the same data cannot confirm what that look showed. "
+                "Only new data can.")
+
     def counts(self):
         ids = [r["id"] for r in self.rows if self.last(r["id"]).get("status") != "dropped"]
         have = [i for i in ids if any(self.linked[i])]
@@ -272,7 +287,7 @@ class Plan:
         done_before = {i for ids, _ in old for i in ids}
         replies = [e for e in self.events("reply") if any(e is self.events("reply", i)[-1] for i in e["rows"]) and not e.get("undo")]
         before = {k: set(v) for k, v in (replies[-1].get("entries") or {}).items()} if replies else None
-        out = ["# Plan", "", f"**Your question** ({p.get('asked_on') or 'date not noted'}): \"{norm(p.get('question'))}\"", "",
+        out = ["# Plan", "", f"**Your question** ({p.get('asked_on') or 'date not noted'}): \"{norm(p.get('question'))}\"", ""] + ([self.first_look() + (" **(changed after your reply)**" if before is not None and set(entries(p)["first_look"]) != before.get("first_look", set()) else ""), ""] if self.first_look() else []) + [
                "| Row | Comparison | Data | Method | What you get | State |", "|---|---|---|---|---|---|"]
         for r in self.rows:
             ask, (st, text) = self.asks(r["id"]), self.state(r["id"])

@@ -94,8 +94,10 @@ class Base(unittest.TestCase):
 
 class Undelivered(Base):
     def test_finds_unreported_results(self):
-        """@relation(R-PLAN-1, R-PLAN-4, R-SES-1, scope=function)"""
-        """The card finds results of an older folder although no row was updated."""
+        """The card finds results of an older folder although no row was updated.
+
+        @relation(R-PLAN-1, R-PLAN-4, R-SES-1, scope=function)
+        """
         self.run_("show", self.w); self.says("yes"); self.run_("approve", self.w, "--rows", "A1,A2")
         self.assertNotIn("deny", self.analyst(f"Work in {self.w}, rows A1 and A2"))
         for r in ("A1", "A2"):
@@ -130,8 +132,10 @@ class Undelivered(Base):
             self.assertNotIn("never run", text.replace("never 'it was never run'", ""))
 
     def test_old_folder_without_plan_json(self):
-        """@relation(R-PLAN-1, scope=function)"""
-        """An older folder has only plan.md, and file names that do not carry a row id."""
+        """An older folder has only plan.md, and file names that do not carry a row id.
+
+        @relation(R-PLAN-1, scope=function)
+        """
         os.remove(os.path.join(self.w, "plan.json"))
         self.file("plan.md", text="# plan\n- [ ] screen_1 — group A vs group B\n")
         self.file("out/screen_1.csv"); self.result("analysis/20250304_x/out/screen_1.csv")
@@ -145,6 +149,20 @@ class Undelivered(Base):
 
 
 class Card(Base):
+    def test_a_first_look_is_named_before_the_yes(self):
+        """@relation(R-PLAN-7, scope=function)"""
+        self.assertNotIn("first look", self.run_("show", self.w))
+        look = self.folder("P1", "20250301_look"); self.file("exploration.md", look, text="SECRET")
+        card = self.run_("show", self.w)
+        self.assertIn("A first look came before this plan", card); self.assertIn("20250301_look/exploration.md", card); self.assertNotIn("SECRET", card)
+        for said, there in (("same data", True), ("other data:", True), ("other data: harvest of May", False)):
+            self.plan(dict(PLAN, first_look=said), self.w)
+            self.assertEqual("cannot confirm" in self.run_("show", self.w), there, said)
+        self.assertIn("harvest of May", self.run_("show", self.w))
+        self.plan(PLAN, self.w); self.run_("show", self.w); self.says("yes"); self.run_("approve", self.w, "--rows", "A1,A2")
+        self.assertNotIn("(changed after your reply)", self.run_("show", self.w))
+        self.plan(dict(PLAN, first_look="other data: harvest of May"), self.w); self.assertIn("(changed after your reply)", self.run_("show", self.w))
+
     def test_evidence_decides(self):
         """@relation(R-PLAN-1, scope=function)"""
         self.assertIn("not started: no files found in analysis/20250304_x", self.row("A1"))
@@ -379,8 +397,10 @@ class Robust(Base):
                 fh.write(good)
 
     def test_large_register(self):
-        """@relation(R-REG-11, scope=function)"""
-        """About 7 MB: 9000 rows, the latest row per result wins, every command within the hook limits."""
+        """About 7 MB: 9000 rows, the latest row per result wins, every command within the hook limits.
+
+        @relation(R-REG-11, scope=function)
+        """
         p = os.path.join(self.led, "results.csv")
         self.result("analysis/20250304_x/A1.csv")
         fields = next(csv.reader(open(p, encoding="utf-8")))

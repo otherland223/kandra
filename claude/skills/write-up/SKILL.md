@@ -44,10 +44,13 @@ References. You write it, section by section.
    Results that have a number but no id. Repair the draft until only agreed marks are left. It finds many gaps
    and not all, so read the draft yourself too.
 2. lab-critic reviews the draft as a text: claims that go further than their result, missing alternatives, missing limits. Give it
-   the path `<folder>/draft_v1_critic_review.md` and the list of marks that the scientist agreed to. The scientist sees the text
-   only after this review (rule 1).
-3. Register it: `python3 ~/ledger/ledger_add.py output --type manuscript --title "…" --file <draft> --cites "R-0012;R-0013"`,
-   then `python3 ~/ledger/ledger_check.py`. When a cited result falls later, the next check puts the draft on the start card.
+   the path `<folder>/draft_v1_critic_review.md` and the list of marks that the scientist agreed to. REVISE: make
+   the corrections, also the wording ones, then **lab-critic reads the whole draft again** and writes
+   `draft_v1_critic_review_2.md`. At most 3 rounds, then the scientist gets the draft with the open points named. After ACCEPT
+   change nothing more. Corrections that come with an ACCEPT wait for the next version, or they are made and the critic reads once more. The scientist sees the text only after this (rule 1). Say how many rounds there were.
+3. Register it: `python3 ~/ledger/ledger_add.py output --type manuscript --title "…" --file <draft> --cites "R-0012;R-0013" --review <the last review>`,
+   If it says that the critic did not accept the draft or that it was changed afterwards, go back to 2, unless the 3 rounds are
+   used up. Then tell the scientist. At the end run `python3 ~/ledger/ledger_check.py`. When a cited result falls later, the next check puts the draft on the start card.
 
 ## 6 Next version
 A new version is a new file (`draft_v2.md`) that begins with the section `## Changes from v1`, which the check skips. Older ones stay.

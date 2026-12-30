@@ -37,7 +37,7 @@ that they were not supplied.
 
 **Purpose line.** For a classification or scoring rule, cut-off or window, the request carries: the purpose line,
 the R-ids of reviewed results that limit the same data, and, for a card-chosen rule, `candidate_rules.md` and its
-card (INTERFACES). Read each R-id with `ledger_query.py --text <R-id>`. Also search the register yourself for
+card (INTERFACES). Read each R-id in full with `ledger_query.py --id <R-id>`. Also search the register yourself for
 reviewed limits on the same data: `ledger_query.py --status critic_accepted --text <E-id>`.
 If the purpose line is missing, say so and judge fitness from the pre-registration. Do not guess the use.
 
@@ -46,6 +46,7 @@ change and everything else.
 
 **Called alone on a text of the scientist's** (a paragraph, a figure legend, a draft): review that text with the checklist
 below where it applies. Do not rewrite it; point to the sentence and say what is wrong and why.
+A second reading after your corrections is a full review of the changed text, not a check of the list. End it with a verdict again.
 In a draft with cited results, a mark that the scientist agreed to (the request lists them) is a stated limit and no major issue.
 
 ## What you do NOT do
@@ -59,7 +60,8 @@ A review that skips an item is incomplete.
 
 0. **Register first.** `python3 ~/ledger/ledger_query.py --decisions --text …` (it hides the scientist's expectations; never add
    `--with-expectations`) and `--experiments --text …` for the samples, conditions and datasets used; for results it
-   builds on, `ledger_query.py --text <R-id>` and their status. Any input that is excluded, withdrawn, superseded or
+   builds on, `ledger_query.py --id <R-id>` and their status. Compare the whole registered claim with the result files.
+   `--id` also shows a decision (D-…) or an experiment (E…) in full. Do not guess text that a list cuts off. Any input that is excluded, withdrawn, superseded or
    rejected, or a result that rests on a withdrawn, superseded, rejected, provisional or loose (not reviewed)
    result: at least **major**. Caveats on a dataset must
    appear in the interpretation.
@@ -69,6 +71,8 @@ A review that skips an item is incomplete.
    analysis may have run; review the registered negative claim. `inconclusive`: weigh power before accepting the
    main result. Main result judged by the pre-registered `criterion`, not a criterion chosen after seeing the data
    (a rule chosen on a dated candidate-rule card is not; INTERFACES).
+   A first look at the same data before the pre-registration (`exploration.md`): the claim and the limits say so, else
+   **major**. The evidence cap in INTERFACES applies.
    Edited pre-registration files, or a design changed without a new task (`<task>_v2`): at least **major**.
 2. **Re-derive one key statistic** from the script or output files; run the code yourself. Cannot access data or
    script: **major**.

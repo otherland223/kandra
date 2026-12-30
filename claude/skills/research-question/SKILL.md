@@ -86,6 +86,9 @@ You (the main thread) plan, delegate, track plan.md and talk to the scientist. Y
   what the scientist will get in the scientist's words ("table with names"). Compare with the scientist's question word by word: every comparison, data
   type and method the scientist named is a row or stands under "not included". Limits already visible go on the card.
   `plan_card.py show <workdir>`, show the scientist the card in the scientist's language with the open definitions and choices (rule 3), wait.
+- **After a first look at the same data** the card says it by itself. Tell the scientist in your own words before the yes: these data gave
+  the idea, so this test cannot confirm it, and only new data can. When the test uses data that the look did not touch, write
+  `"first_look": "other data: <which>"` in `plan.json`. The claim of each such result says "seen in a first look at the same data".
 - **The scientist's reply:** `plan_card.py approve <workdir> --rows <only the rows the scientist agreed to>`. "Yes, but change row 2": the
   other rows start now and go on overnight; edit row 2, show, ask about row 2 only. A safeguard that changes who or
   what is compared (a filter, a merge, a subgroup) is a changed row, not a detail.

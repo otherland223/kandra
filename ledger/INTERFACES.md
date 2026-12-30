@@ -55,7 +55,7 @@ Every lab-* agent, skill and script uses exactly these names, paths, fields and 
   VERDICT: ACCEPT|REVISE|REJECT
   CRITICAL_OPEN: <one in-silico check that must run before relying on this, or none>
   ```
-- **`exploration.md`.** Written by lab-explorer: "not reviewed — starting points". **`exploration_priorities.md`**: lab-discovery Mode 0 annotations.
+- **`exploration.md`.** Written by lab-explorer: "not reviewed — starting points", rough sizes only. **`exploration_priorities.md`**: lab-discovery Mode 0 annotations.
 - **`convergence.md`.** Written by lab-discovery Mode 2: independence assessment and dissenting signals. Reviewed by the
   critic in `convergence_critic_review.md` (same last two lines).
 - **`synthesis.md`.** Written by discovery when there are 2 or more accepted results: evidence-strength map, emergent conclusions or "none", remaining gaps, ≤ 3 specific follow-ups, dissenting signals. Reviewed by the critic in `synthesis_critic_review.md`
@@ -99,7 +99,8 @@ Status line, then: In short · Question · Data · Definitions and criteria · M
 Caps:
 - significant in **no** background group separately → at most **moderate**;
 - significant in **one** group only → the claim names that group;
-- a contrast with an unresolved main confound → at most **weak** for magnitude claims.
+- a contrast with an unresolved main confound → at most **weak** for magnitude claims;
+- the same data were already scanned in a first look → at most **moderate**, and the claim says "seen in a first look at the same data".
 
 Strength is not status. Status (critic-reviewed, bench-confirmed, …) is tracked in the register.
 
@@ -163,6 +164,7 @@ Verdict → status:
 - **Look-ups:**
   ```
   ledger_query.py --text …                      (this project's results)
+  ledger_query.py --id R-0001,D-…,E01           (results, decisions, experiments in full; an expectation stays hidden)
   ledger_query.py --status a,b --text …         (filter on one or more statuses, comma list)
   ledger_query.py --builds-on <R-id or P:F-NNN> (results that build on it)
   ledger_query.py --decisions --text …          (hides effect=expectation rows)

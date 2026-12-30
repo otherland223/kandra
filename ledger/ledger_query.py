@@ -2,6 +2,7 @@
 """Look up results in the register, filtered to the current project unless cross-project visibility is on.
 
   ledger_query.py [--project P] [--status S] [--text WORDS] [--all-projects]
+  ledger_query.py --id R-0001[,D-2026-01-31-1,E01]   results, decisions and experiments in full, without their notes
 
 Project defaults to the project of the current folder. Other projects' results are shown only with
 --all-projects AND visibility switched on (scope.py on), because they are hidden by default.
@@ -153,11 +154,37 @@ def cited_in(path):
     return bool(out["take out"] or out["repair the script or input"] or ranges or not where)
 
 
+def in_full(r):
+    """Everything the critic needs about one result. The notes are left out, because they can say what was hoped for."""
+    print(f"{r['result_id']}  {r.get('origin_id') or ''}".rstrip(), f"  status: {K.WORDS[r['effective_status']]}" + (f" ({'; '.join(r['flags'])})" if r["flags"] else ""), f"  claim: {r['claim']}", sep="\n")
+    if r.get("notes"):
+        print("  notes: not shown")
+    for k in ("exp_ids", "source", "script_path", "figure_paths", "definition_id", "criterion_decision_id", "builds_on", "contradicts", "critical_open", "review_path", "doc_path"):
+        if r.get(k):
+            print(f"  {k}: {r[k]}")
+
+
+def other_in_full(wanted, expectations):
+    """Decisions and experiments among the wanted ids. An expectation is named as such and not shown, so that the critic never reads it."""
+    found = set()
+    for name, field in (("decisions.csv", "decision_id"), ("experiments.csv", "exp_id")):
+        for i, r in C.latest(C.read_csv(name), field).items():
+            if i not in wanted:
+                continue
+            found.add(i)
+            if r.get("effect") == "expectation" and not expectations:
+                print(f"{i}\n  an expectation of the scientist: not shown")
+            else:
+                print(i, *(f"  {k}: {v}" for k, v in (r if expectations or not r.get("notes") else dict(r, notes="not shown")).items() if v and k != field), sep="\n")
+    return found
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--project")
     ap.add_argument("--status")
     ap.add_argument("--text")
+    ap.add_argument("--id", help="results, decisions or experiments in full, separated by commas")
     ap.add_argument("--all-projects", action="store_true")
     ap.add_argument("--decisions", action="store_true")
     ap.add_argument("--experiments", action="store_true")
@@ -175,7 +202,13 @@ def main():
             sys.exit(f"no file {a.cited_in}")
         sys.exit(cited_in(a.cited_in))
     words = (a.text or "").lower().split()
-    if a.decisions or a.experiments:
+    wanted = [x for x in re.split(r"[,;\s]+", a.id or "") if x]
+    missing = set(wanted) - other_in_full(wanted, a.with_expectations)
+    if wanted and not missing:
+        return
+    if a.id is not None and not wanted:
+        sys.exit("--id needs an id, for example R-0001")
+    if (a.decisions or a.experiments) and not wanted:
         name = "decisions.csv" if a.decisions else "experiments.csv"
         for r in C.read_csv(name) if a.decisions else C.latest(C.read_csv(name), "exp_id").values():
             if a.decisions and r.get("effect") == "expectation" and not a.with_expectations:
@@ -184,7 +217,8 @@ def main():
             if all(w in blob for w in words):
                 keys = (["decision_id", "date", "effect", "quote", "applies_to", "affects_findings", "affects_samples", "source_file"] if a.decisions
                         else ["exp_id", "title", "validity", "excluded_samples", "caveats", "raw_path"])
-                print(" | ".join(str(r.get(k, ""))[:160] for k in keys))
+                cut = any(len(str(r.get(k, ""))) > 160 for k in keys)
+                print(" | ".join(str(r.get(k, ""))[:160] for k in keys) + (f" … (cut, in full: --id {r[keys[0]]})" if cut else ""))
         return
     if a.methods:
         sid = scope.current_sid()
@@ -196,7 +230,7 @@ def main():
     if sid and scope.clean(sid):
         print("Clean start is on for this session: earlier results are not listed. Use --decisions, --experiments or --methods; "
               "what exists (no results): plan_card.py find.")
-        return
+        sys.exit(1 if missing else 0)
     own = scope.session(sid).get("project", C.project_of(os.getcwd())) if sid else C.project_of(os.getcwd())
     proj = a.project if a.project is not None else own
     vis = scope.visible(own, sid)
@@ -204,11 +238,17 @@ def main():
     if (a.all_projects or proj != own and proj not in scope.family(own)) and not vis:
         print(f"Other projects' findings are hidden (this session: {own or 'lab level'}). The scientist's decisions and dataset "
               "caveats are not: --decisions / --experiments. To show findings, ask the scientist, then: python3 ~/ledger/scope.py on")
-        return
+        sys.exit(1 if missing else 0)
     visible_all = a.all_projects and vis
     eff = K.compute(C.HOME, C.LEDGER)
     for r in sorted(eff.values(), key=lambda r: (r["project"], r.get("origin_id") or r["result_id"])):
         if proj and not visible_all and r["project"] not in fam:
+            continue
+        if wanted:
+            names = {r["result_id"], r.get("origin_id") or r["result_id"], K.fid_of(r) or r["result_id"]} & set(wanted)
+            missing -= names
+            if names:
+                in_full(r)
             continue
         if a.status and r["effective_status"] not in [x.strip() for x in a.status.split(",")]:
             continue
@@ -217,9 +257,12 @@ def main():
         hay = " ".join(str(r.get(k) or "") for k in ("result_id", "origin_id", "exp_ids", "claim", "notes")).lower()
         if words and not all(w in hay for w in words):
             continue
-        print(f"{r['result_id']} | {r.get('origin_id', '')} | {K.WORDS[r['effective_status']]} | {r['claim'][:120]}"
+        cut = f" … (cut, in full: --id {r['result_id']})" if len(r["claim"]) > 120 else ""
+        print(f"{r['result_id']} | {r.get('origin_id', '')} | {K.WORDS[r['effective_status']]} | {r['claim'][:120]}{cut}"
               + (f" | builds on {r['builds_on']}" if r.get("builds_on") else "")
               + (f" | {r['flags'][0]}" if r["flags"] else "") + (f" | doc: {r['doc_path']}" if r.get("doc_path") else ""))
+    if missing:
+        sys.exit(f"not among the results that this session can see: {', '.join(sorted(missing))}")
 
 
 if __name__ == "__main__":

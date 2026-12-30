@@ -1,5 +1,16 @@
 # Changes
 
+## 0.7.1, 2026-12-30
+
+Three weaknesses that the first whole run showed, and the run itself as an example.
+
+- The first look at new data gives rough sizes only. It no longer calculates the intervals that a later test would give. The plan card says by itself that a test on the same data cannot confirm what the look showed.
+- New: `ledger_query.py --id` shows a result, a decision or an experiment in full. Before, the critic saw only the beginning of long ones. The guard now says why the register file stays closed, and names this command.
+- The critic reads a draft again after its corrections. When a draft is registered, the command says if the last review did not accept it, or if it was changed afterwards.
+- README and start page show how to work with it: the greeting, the choices, working alone after the yes, projects and arcs.
+- New: [one whole run](https://github.com/otherland223/kandra/blob/main/docs/example/README.md) with an invented study, from raw files to the draft of a paper.
+- The links from requirements to code and tests are the relation markers of StrictDoc.
+
 ## 0.7.0, 2026-12-30
 
 - New: a workflow for a talk, a poster or the draft of a paper, from an outline to a text in which each result carries its id.

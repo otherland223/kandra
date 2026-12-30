@@ -144,9 +144,59 @@ class Scripts(T.Base):
             self.assertNotIn("a number", self.check_draft(text)[1], text)
         self.assertIn("No section Abstract or Results", self.check_draft(end)[1])
 
+    def test_one_result_in_full(self):
+        """@relation(R-REG-10, R-SEE-1, scope=function)"""
+        long = "Leaf area is larger. " * 9 + "THE END"
+        rid = self.result("f", claim=long); self.add("status", "--id", rid, "--status", "provisional", "--notes", "hoped for")
+        self.assertIn(f"cut, in full: --id {rid}", self.query("--text", "leaf")); self.assertNotIn("THE END", self.query("--text", "leaf"))
+        full = self.query("--id", rid)
+        self.assertIn("THE END", full); self.assertIn("status: provisional", full); self.assertIn("source: ", full); self.assertIn("notes: not shown", full); self.assertNotIn("hoped for", full)
+        run = lambda *a: subprocess.run([sys.executable, os.path.join(self.led, "ledger_query.py"), *a], capture_output=True, text=True, env=self.env(), cwd=self.proj)
+        other = self.add("result", "--project", "P2", "--claim", "SECRET of P2", "--source", "f", "--exp-ids", "E01").split()[0]
+        r = run("--id", f"{rid},{other}")
+        self.assertEqual(r.returncode, 1); self.assertIn("THE END", r.stdout); self.assertIn(other, r.stderr); self.assertNotIn("SECRET", r.stdout + r.stderr)
+        self.assertEqual(run("--id", ",").returncode, 1); self.assertIn("THE END", run("--id", rid, "--decisions").stdout)
+        self.assertEqual(run("--id", other, "--all-projects").returncode, 1)
+        self.run_("clean", script="scope.py"); r = run("--id", rid); self.assertEqual(r.returncode, 1); self.assertNotIn("THE END", r.stdout + r.stderr)
+
+    def test_a_decision_in_full_but_no_expectation(self):
+        """@relation(R-REG-10, R-REV-4, scope=function)"""
+        d = self.add("decision", "--quote", "dried at 70 degrees " * 12 + "THE END", "--effect", "info", "--notes", "SECRET").split()[0]
+        hope = self.add("decision", "--quote", "SECRET high light wins", "--effect", "expectation").split()[0]
+        self.assertIn(f"cut, in full: --id {d}", self.query("--decisions", "--text", "dried"))
+        out = self.query("--id", f"{d},{hope},E01")
+        self.assertIn("THE END", out); self.assertIn("not shown", out); self.assertIn("E01", out); self.assertNotIn("SECRET", out)
+        self.assertIn("high light wins", self.query("--id", hope, "--with-expectations"))
+        self.assertIn("THE END", self.query("--id", d)); self.run_("clean", script="scope.py"); self.assertIn("THE END", self.query("--id", d))
+
+    def test_the_closed_register_names_the_way_to_look(self):
+        """@relation(R-SEE-1, scope=function)"""
+        out = self.hook("scope_guard.py", tool_name="Bash", tool_input={"command": f"grep R-0001 {self.led}/results.csv"})
+        self.assertIn("deny", out); self.assertIn("--id R-0001", out); self.assertNotIn("another project", out)
+
+    def test_a_corrected_draft_needs_the_critic_again(self):
+        """@relation(R-OUT-2, scope=function)"""
+        rid = self.result("f"); draft = self.file("draft_v1.md", self.proj, text="x"); review = self.file("draft_v1_critic_review.md", self.proj, text="VERDICT: REVISE\nCRITICAL_OPEN: none\n")
+        def out(*more):
+            r = subprocess.run([sys.executable, os.path.join(self.led, "ledger_add.py"), "output", "--type", "manuscript", "--title", "t", "--file", draft, "--cites", rid, *more],
+                               capture_output=True, text=True, env=self.env(), cwd=self.proj)
+            self.assertEqual(r.returncode, 0, r.stderr); return r.stderr + self.rows("outputs.csv")[-1]["notes"]
+        os.utime(draft, (1000, 1000)); os.utime(review, (2000, 2000))
+        self.assertIn("no review", out()); self.assertIn("read the corrected draft again", out("--review", review))
+        self.file("draft_v1_critic_review.md", self.proj, text="TEXT_ONLY: yes\nVERDICT: REVISE\nCRITICAL_OPEN: none\n"); self.assertIn("NOT accepted", out("--review", review))
+        self.file("draft_v1_critic_review.md", self.proj, text="VERDICT: ACCEPT\nCRITICAL_OPEN: none\n"); os.utime(review, (2000, 2000))
+        good = out("--review", review); self.assertIn("critic accepted", good); self.assertNotIn("NOT", good)
+        os.utime(draft, (3000, 3000)); self.assertIn("changed after the review", out("--review", review))
+        self.assertNotIn("NOT", out("--status", "submitted"))
+        with open(review, "wb") as fh:
+            fh.write(b"\xff\nVERDICT: REVISE\nCRITICAL_OPEN: none\n")
+        self.assertIn("NOT accepted", out("--status", "submitted", "--review", review))
+        self.file("draft_v1_critic_review.md", self.proj, text="VERDICT: ACCEPT\nCRITICAL_OPEN: batch check\n", when=4000)
+        self.assertIn("still open: batch check", out("--review", review))
+
     def test_a_new_version_replaces_the_old_one(self):
         """@relation(R-REG-8, scope=function)"""
-        bad = self.result("f"); o = self.add("output", "--type", "manuscript", "--title", "my paper", "--file", "reports/m/draft_v1.md", "--cites", bad).strip()
+        bad = self.result("f"); o = self.add("output", "--type", "manuscript", "--title", "my paper", "--file", "reports/m/draft_v1.md", "--cites", bad).split()[0]
         self.add("status", "--id", bad, "--status", "withdrawn"); self.run_(script="ledger_check.py")
         self.assertIn("my paper", self.text(self.led, "OVERVIEW_P1.txt"), "the start card names it, also after a path without the project")
         self.assertIn("unknown output O77", self.add("output", "--type", "manuscript", "--title", "v2", "--file", "x", "--replaces", "O77", ok=False))

@@ -23,6 +23,11 @@ REASON = ("Hidden by default: findings and reports of another project ({q}). The
           "If the scientist wants other projects' findings, ask the scientist, then run: python3 ~/ledger/scope.py on")
 
 
+REGISTER = "the lab-wide findings register"
+WHOLE = ("This file stays closed because it has the results of all projects, those of this project included. For the results of this project: "
+         "python3 ~/ledger/ledger_query.py --text WORDS, and one result in full: --id R-0001")
+
+
 SOURCE = (".py", ".r", ".sh", ".smk", ".nf")     # methods, not results: readable for the own project in a clean start
 
 
@@ -32,14 +37,14 @@ def hidden_path(p, project, root, cfg, search=False, clean=False):
     p, own = os.path.normpath(p), scope.family(project)
     led = os.path.join(root, "ledger")
     if p == led and search:
-        return "the lab-wide findings register"
+        return REGISTER
     if p.startswith(led + os.sep):
         rel = os.path.relpath(p, led).split(os.sep)
         name = os.path.basename(p)
         if name in cfg["hidden_ledger_files"]:
-            return "the lab-wide findings register"
+            return REGISTER
         if rel[0] == "docs" and (len(rel) == 1 and search or len(rel) > 1 and (rel[1] not in own or clean)):
-            return rel[1] if len(rel) > 1 else "the lab-wide findings register"
+            return rel[1] if len(rel) > 1 else REGISTER
         if rel[0] == "handover" and len(rel) > 1 and os.path.splitext(name)[0] not in own:
             return os.path.splitext(name)[0]
         if name.startswith("OVERVIEW_") and (clean or name[9:-4] not in own):
@@ -75,7 +80,7 @@ def reason(q):
     if q.endswith(" (PI_context)"):
         q = q[:-13]
         return PICTX.format(q=q) + REASON.format(q=q)
-    return REASON.format(q=q)
+    return WHOLE if q == REGISTER and not REASON.startswith(CLEAN) else REASON.format(q=q)
 
 
 def main():

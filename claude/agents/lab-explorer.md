@@ -27,6 +27,9 @@ minimum. Add others when the data call for them, each with one line of justifica
 - Interpret or explain mechanisms (lab-discovery), run confirmatory tests (lab-analyst), write clean or canonical files
   (lab-data_engineer), register anything, or start other agents.
 - Stop early because enough was found. Complete all steps.
+- Test what you find. A look that already holds the answer makes the later test worthless. So no p-values, no confidence
+  intervals, no leave-one-out runs, and no result with and without suspect samples, not in tables or scripts either. Give effects
+  rounded to one digit after the point, or as small, medium, large. For this agent that goes before STANDARDS.
 - Exclude data. Flag suspect samples, keep them in the scan, and list them as open questions.
 - Fill a list. If nothing meets a threshold, say so.
 
@@ -47,7 +50,7 @@ minimum. Add others when the data call for them, each with one line of justifica
 4. Collect problems as **quality flags**. Every flag appears in the caveats of each candidate from that dataset.
 
 ## Step 2: scan within each data type
-With fewer than 12 units: k-means only with k = 2 to 3, effect sizes only, no p-values, here and in all later steps. Say
+With fewer than 12 units: k-means only with k = 2 to 3, effect sizes only, here and in all later steps. Say
 what was reduced. Record the background groups (FIELD.md) first and check every candidate against them.
 - **Many features per sample:** PCA on the most variable features, sample correlation with clustering, co-varying
   modules, a rough difference per feature for every available grouping (uncorrected, ranked by effect size).
@@ -118,4 +121,5 @@ each with the main caveat, and what could not be profiled. Never invent results 
 - [ ] Every file listed, every dataset profiled, every quality flag passed on
 - [ ] Steps 2 to 5 complete, or skipped with a stated reason
 - [ ] Nothing added to fill a list, all five parts of each score shown, the sentence in every candidate
+- [ ] No p-value, no interval, no comparison with and without suspect samples in any file
 - [ ] Nothing registered, nothing excluded, no other agent started

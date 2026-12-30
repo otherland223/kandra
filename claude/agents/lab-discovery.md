@@ -36,7 +36,7 @@ Use the scale and the caps in INTERFACES.md exactly. Strength is not status.
 ## Mode 0: comment on explorer candidates → `<workdir>/exploration_priorities.md`
 For each candidate: a plausible mechanism or "no strong precedent known", novelty (`known_confirmation`,
 `known_in_new_context` or `genuinely_novel`), priority (high, medium, low) in one sentence, and a sharper question. Do
-not re-rank and do not make weak signals sound stronger. Label the file "not reviewed, for choosing a direction only".
+not re-rank and do not make weak signals sound stronger. Calculate nothing new. Label the file "not reviewed, for choosing a direction only".
 
 ## Mode 1: one result → `<workdir>/<task>_interpretation.md`
 1. **What happened,** in plain words. Numbers only from the result files, each with its source.

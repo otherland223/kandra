@@ -12,12 +12,13 @@
                          [--source-file F] [--replaces D-OLD] [--notes N]
   ledger_add.py experiment --title T --raw-path P [--sample-sheet FILE] [--sample-sheet-state PI-confirmed] [--caveats TEXT] [--notes N]
   ledger_add.py experiment --id E01 [--validity void|partially_void|valid] [--decision D-...] [--caveats TEXT]   (changes one)
-  ledger_add.py output   --type T --title T --file F [--cites R1;R2] [--status draft]
+  ledger_add.py output   --type T --title T --file F [--cites R1;R2] [--status draft] [--review FILE] [--replaces O01]
+                         a draft that the critic did not accept, or that was changed after the review, is written with that note
 
 A result marked loose without --source and --exp-ids is written as no-source. Prints the new id.
 
 
-@relation(R-REG-1, R-REG-2, R-REG-5, R-REG-6, R-REV-1, R-REV-2, scope=file)
+@relation(R-REG-1, R-REG-2, R-REG-5, R-REG-6, R-REV-1, R-REV-2, R-OUT-2, scope=file)
 """
 import argparse, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -199,18 +200,39 @@ def experiment(a):
     print(out[0]["exp_id"])
 
 
+def draft_review(a):
+    """Why this draft does not count as reviewed, or ''. Only the last review counts, and only for the text that the critic read."""
+    if not a.review:
+        return "no review by the critic given" if a.status == "draft" else ""
+    review, draft = os.path.expanduser(a.review), os.path.expanduser(a.file)
+    try:
+        with open(review, encoding="utf-8", errors="replace") as fh:
+            last = {k: v.strip() for k, v in (l.split(":", 1) for l in fh.read().strip().splitlines()[-4:] if ":" in l)}
+        if last.get("VERDICT") != "ACCEPT":
+            return "the last review does not end with VERDICT: ACCEPT, so the critic has to read the corrected draft again"
+        if clean_critical(last.get("CRITICAL_OPEN")):
+            return "the critic named a check that is still open: " + clean_critical(last["CRITICAL_OPEN"])
+        if os.path.getmtime(draft) > os.path.getmtime(review):
+            return "the draft was changed after the review"
+    except OSError as e:
+        return f"{e.filename} cannot be read"
+    return ""
+
+
 def output(a):
     refuse_unknown(a.cites)
     old = [x.strip() for x in re.split(r"[;,]", a.replaces or "") if x.strip()]
     unknown = set(old) - {r["output_id"] for r in C.read_csv("outputs.csv")}
     if unknown:
         sys.exit(f"unknown output {', '.join(sorted(unknown))}. Nothing was written.")
-    fields = C.S.OUTPUTS
+    fields, open_ = C.S.OUTPUTS, draft_review(a)
     row = {"type": a.type, "title": a.title, "file": os.path.abspath(os.path.expanduser(a.file)),
                                            "date": C.now()[:10], "status": a.status, "cites_findings": a.cites or "",
-           "extraction": "claude", "notes": " ".join(f"replaces {x}" for x in old)}
+           "extraction": "claude", "notes": " | ".join([f"replaces {x}" for x in old] + ([f"critic: {open_}"] if open_ else [f"critic accepted: {os.path.abspath(os.path.expanduser(a.review))}"] if a.review else []))}
     out = C.append_rows("outputs.csv", fields, [], make=lambda rows: [dict(row, output_id=C.next_id(rows, "output_id", "O", width=2))])
     print(out[0]["output_id"])
+    if open_:
+        print(f"NOT accepted by the critic: {open_}. Tell the scientist.", file=sys.stderr)
 
 
 def main():
@@ -240,7 +262,7 @@ def main():
     e.add_argument("--notes")
     o = sp.add_parser("output")
     o.add_argument("--type", required=True); o.add_argument("--title", required=True); o.add_argument("--file", required=True)
-    o.add_argument("--cites"); o.add_argument("--status", default="draft"); o.add_argument("--replaces", help="ids of older versions, which are then no longer watched")
+    o.add_argument("--cites"); o.add_argument("--review", help="the last review of this draft"); o.add_argument("--status", default="draft"); o.add_argument("--replaces", help="ids of older versions, which are then no longer watched")
     a = ap.parse_args()
     {"result": result, "status": status, "decision": decision, "experiment": experiment, "output": output}[a.cmd](a)
 

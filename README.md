@@ -4,7 +4,7 @@
 
 [![Tests](../../actions/workflows/tests.yml/badge.svg)](../../actions/workflows/tests.yml) [![Requirements](../../actions/workflows/page.yml/badge.svg)](https://otherland223.github.io/kandra/requirements/) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
-Kandra takes a scientist from raw files to reviewed findings, figures and the draft of a paper. Six AI agents explore the data, test ideas, try to disprove them and write up what is left. The scientist chooses the direction and decides at each turn.
+Kandra takes a scientist from raw files to reviewed findings, figures and the draft of a paper. Six AI agents explore the data, test ideas, try to disprove them and write up what is left. The scientist chooses the direction. After a yes to the plan, the agents work through it on their own, for hours when it is large.
 
 <div align="center">
 <picture>
@@ -26,6 +26,47 @@ An AI can analyse a dataset in minutes. That is not yet research.
 
 Kandra separates the roles, fixes what would disprove an idea before the analysis, and keeps the record in plain files instead of in the chat.
 
+## How you work with it
+
+There is no separate app. You open a project folder, start the AI program in the terminal and write normal sentences. Results, figures and lists are files that you can open.
+
+**It begins with a greeting.** You see what exists, what the AI can see, and how to change that:
+
+```text
+Kandra, project plants_light. 3 results so far, 1 not reviewed. The list: ~/ledger/FINDINGS.md
+The AI sees: this project, the data and your decisions. Findings of other projects are hidden.
+To change it, say: "show the other projects" (for 60 minutes) or "start fresh, without earlier results".
+```
+
+**Then it proposes, and you choose.** Questions come with a default, so a short answer is enough.
+
+| When | You get | You choose |
+|---|---|---|
+| New data, no question yet | at most five research questions found in the data, each with its weakness | which to follow |
+| Before a larger analysis | the plan card: one row for each thing you asked for, what is left out, known limits | yes, only some rows, or a change |
+| A definition is needed, such as "tall" | the rule, with the numbers in each group | yes, or a better rule |
+| After the critic | results with the objections | which to keep as findings |
+| Before a text | the outline and the status of each result | what goes in, with or without a mark |
+
+**After your yes it works on its own.** The agents go through all rows of the plan: data check, test, interpretation, critic and corrections. A small question takes minutes, a large plan can run for hours or overnight. When one row needs your answer, the others go on. The computer has to stay on.
+
+**The work has five levels:**
+
+| Level | What it is |
+|---|---|
+| **Project** | One folder in your home folder. Projects share data and your decisions, but not their findings. A new project can continue an old one |
+| **Arc** | One line of research: questions that follow from each other, until the data have no more to say |
+| **Question** | One thing you want to know. A larger one gets a plan card, and its state comes from the files and the register, not from the memory of the AI |
+| **Result** | One claim with its source, script and status |
+| **Finding** | A result that you keep, as a page with figure, limits and history. Talks and papers are made from these |
+
+**An arc can begin in two ways:**
+
+- **Discovery, without a question.** Say "what is interesting in these data?". The explorer searches all data for patterns, exceptions and missing effects, and suggests up to five research questions. You choose one, and it goes through the full path.
+- **With your own question.** Ask it directly, and the search is skipped.
+
+You start and end an arc. The AI is told to offer a new one when two signs say that little is left, for example three weak results in a row and no new candidates. The search then looks for what the results so far do not explain. Discovery was tried with an invented study. Ending an arc and starting the next was not tried in a real run yet.
+
 ## What you can do with it
 
 | You say | What happens |
@@ -37,8 +78,6 @@ Kandra separates the roles, fixes what would disprove an idea before the analysi
 | "Draw the experiment", "only the critic on my paragraph" | One task and nothing more |
 | "Write the paper", "prepare my talk" | An outline from the registered results, then figures and text with an id at each result. A result that was not reviewed gets a mark or stays out, as you choose |
 | "Ignore the samples from bench 2" | The AI looks up which registered results used them. Those are withdrawn, what builds on them becomes provisional, and a registered paper that cites them is listed |
-
-Questions that follow from each other form an **arc**. When there are signs that little is left in it, the AI offers a new one, which looks for what the results so far do not explain. It is told not to start one by itself.
 
 ## One whole run as an example
 
@@ -108,9 +147,7 @@ Drawn from the output of the demo. The greenhouse study is invented.
 
 When a check finds that a file changed or disappeared, the results of its experiment become provisional. The same happens to older results when a file is replaced by a corrected one. A damaged file does not replace a good copy in the backup. [The data store](docs/data-store.md)
 
-**Progress is read from files, not from memory.** What the scientist asked for is a list of rows. A script looks at the files and the register and says for each row whether it was computed and reviewed. Whether it was shown to the scientist is a note of the AI.
-
-**You decide what the AI can see.** The usual findings folders of other projects are hidden until the scientist asks for them. A clean start hides the earlier findings of the same project too. Each session begins with a short greeting that says what the AI can see and how to change it.
+**You decide what the AI can see.** Earlier findings can push a new analysis in their direction. So those of other projects are hidden until you ask for them, and a clean start hides the earlier ones of the same project too. [All four settings](docs/how-it-works.md#what-the-ai-can-see)
 
 ## How it works
 
@@ -128,26 +165,27 @@ What you can change: `FIELD.md` for your subject, `STANDARDS.md` for the statist
 
 ## Compared with other systems
 
-Kandra is for a scientist who has their own data, wants to take part in each decision, and has to be able to defend each result later. It does not run for hours on its own.
+Kandra is for a scientist who has their own data, wants to choose the direction, and has to be able to defend each result later.
 
 | | Kandra | [AI Scientist-v2](https://github.com/SakanaAI/AI-Scientist-v2) | [Agent Laboratory](https://github.com/SamuelSchmidgall/AgentLaboratory) | [Kosmos](https://arxiv.org/abs/2511.02824) | [Scientific Agent Skills](https://github.com/K-Dense-AI/scientific-agent-skills) |
 |---|---|---|---|---|---|
 | Aim | explore and test your own data together with you, up to the draft of a paper | write a paper from an idea, autonomously | support from literature to report | long autonomous search in a dataset | give an agent scientific tools |
-| Writes a paper or report | a draft from reviewed results, new, tried once with an invented study | yes | yes | yes | has skills for it |
+| Writes a paper or report | a draft from reviewed results, new, tried only with an invented study | yes | yes | yes | has skills for it |
 | A later decision changes older results | yes | not described | not described | not described | not described |
 | Literature search | small part | yes | yes | yes, about 1,500 papers in a run | yes |
 | Tools for special subjects | none, you describe your subject | machine learning | machine learning | several sciences | 177 skills |
 | Published evidence | small, own tests only | a workshop paper accepted in peer review | yes, in a paper | 79.4 % of statements judged accurate | not checked |
 | Licence | MIT | own licence with conditions | MIT | not stated | MIT |
 
-"Not described" means that the linked page does not mention it, read on 30 December 2026. The other systems were not run for this table. When you want breadth, literature or autonomy, they are ahead. Scientific Agent Skills can be used together with Kandra. [Sources](docs/comparison.md)
+"Not described" means that the linked page does not mention it, read on 30 December 2026. The other systems were not run for this table. When you want a wide literature search, or research that needs no scientist at all, they are ahead. Scientific Agent Skills can be used together with Kandra. [Sources](docs/comparison.md)
 
 ## Limits
 
 - **Instructions are not guarantees.** Code enforces the statuses in the register, the checksums and the refusals of the hooks. Plan first, critic first and no invented numbers are instructions to the model.
-- **Exploring and writing up are the least tested parts.** Each was tried once, with an invented study. Neither was measured. A text needs a scientist who reads every sentence.
+- **Exploring and writing up are the least tested parts.** Each was tried twice, with the same invented study. Neither was measured. A text needs a scientist who reads every sentence.
 - **The critic is an AI too,** and can be the same model as the analyst. "Critic-reviewed" does not mean confirmed. The register checks that a review with a verdict exists, not who wrote it, if it is about this result, or if it is right.
 - **The critic can still get a hint.** A hook refuses a request with words such as "expected" or with a registered expectation of the scientist, but it does not notice every wording.
+- **Runs of hours** are known from use in one lab. The runs published here took minutes.
 - **Guards read commands as text.** They stop accidents, not a script that writes somewhere else. When a hook itself fails, it lets the action pass so that work is not blocked.
 - **The data store is new.** It is tested with small invented files, not yet with the data of a real lab. The earlier parts were used in one lab.
 - **Your messages are stored.** Every message in every session is written word for word to `~/ledger/pi_prompts.csv`. Kandra does not send this file anywhere and leaves it out of its backup, but do not share it.

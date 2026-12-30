@@ -1,7 +1,7 @@
 [DOCUMENT]
 MID: 21e4c38b002c4a178f8c3f078d022bc5
 TITLE: Kandra architecture
-VERSION: 0.7.0
+VERSION: 0.7.1
 OPTIONS:
   VIEW_STYLE: Table
   NODE_IN_TOC: True

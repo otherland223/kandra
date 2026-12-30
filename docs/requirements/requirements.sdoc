@@ -1,7 +1,7 @@
 [DOCUMENT]
 MID: f54b471ee6ab48f0841fdea5b91554cf
 TITLE: Kandra requirements
-VERSION: 0.7.0
+VERSION: 0.7.1
 OPTIONS:
   VIEW_STYLE: Table
   NODE_IN_TOC: True
@@ -289,6 +289,24 @@ RELATIONS:
   VALUE: N-9
 
 [REQUIREMENT]
+UID: R-OUT-2
+STATUS: Implemented
+PRIORITY: Must
+TITLE: The critic reads the corrected draft
+STATEMENT: >>>
+When a draft is registered, the command shall say and note that the critic did not accept it, when the last review does not end with ACCEPT or the draft was changed after it.
+<<<
+RATIONALE: >>>
+In the first whole run the critic asked for changes, and nobody read the corrected draft again.
+<<<
+VERIFICATION: >>>
+Automated for the command. By hand for the second reading itself.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-9
+
+[REQUIREMENT]
 UID: R-REG-9
 STATUS: Implemented
 PRIORITY: Should
@@ -309,7 +327,7 @@ STATUS: Implemented
 PRIORITY: Should
 TITLE: Look things up
 STATEMENT: >>>
-Results shall be found by words and status, experiments and decisions by words.
+Results shall be found by words and status, experiments and decisions by words. A result, a decision and an experiment shall be shown in full by their id, except an expectation of the scientist. A text that is cut in a list shall be marked.
 <<<
 VERIFICATION: >>>
 Automated.
@@ -634,6 +652,24 @@ PRIORITY: Should
 TITLE: The card never stops work
 STATEMENT: >>>
 Mistakes in a plan shall be named. The start of an analyst shall get a reminder and never a refusal.
+<<<
+VERIFICATION: >>>
+Automated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-4
+
+[REQUIREMENT]
+UID: R-PLAN-7
+STATUS: Implemented
+PRIORITY: Must
+TITLE: A first look is named before the yes
+STATEMENT: >>>
+When a scan of the project exists, the card shall say that a test on the same data cannot confirm what the scan showed. It shall not say so when the plan names other data.
+<<<
+RATIONALE: >>>
+In the first whole run the open look had already calculated what was tested later, and the scientist did not learn that before the yes.
 <<<
 VERIFICATION: >>>
 Automated.
