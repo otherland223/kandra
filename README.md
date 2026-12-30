@@ -73,7 +73,7 @@ When a check finds that a file changed or disappeared, the results of its experi
 
 **Progress is read from files, not from memory.** What the scientist asked for is a list of rows. A script looks at the files and the register and says for each row whether it was computed and reviewed. Whether it was shown to the scientist is a note of the AI.
 
-**Other projects stay out of sight.** The usual findings folders of other projects are hidden until the scientist asks for them. A clean start hides the earlier findings of the same project too.
+**Other projects stay out of sight.** The usual findings folders of other projects are hidden until the scientist asks for them. A clean start hides the earlier findings of the same project too. Each session begins with a short greeting that says what the AI can see and how to change it.
 
 ## How it works
 

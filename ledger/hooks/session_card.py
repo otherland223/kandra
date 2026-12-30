@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-# Requirements: R-SES-1, R-REG-11
-"""SessionStart (startup|resume|clear|compact): fix this session's project and print the start card (≤ 15 lines)."""
-import glob, os, sys, time
+# Requirements: R-SES-1, R-SES-5, R-REG-11
+"""SessionStart (startup|resume|clear|compact): fix this session's project and print the start card for the AI (≤ 15 lines)
+and a greeting that the scientist sees."""
+import glob, json, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _safe
 import labcommon as C
@@ -52,7 +53,35 @@ def main():
         lines += ["  " + l[:160] for l in body[:6]]
     elif not os.path.exists(ov) and len(fam) < 2:
         lines.append(f"Register ({proj}): no results registered yet.")
-    print("\n".join(lines[:15]))
+    out = {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": "\n".join(lines[:15])}}
+    if d.get("source") != "compact" and C.config().get("greeting", True):
+        try:
+            out["systemMessage"] = greeting(proj, fam, clean, vis)
+        except (Exception, SystemExit):                  # the card for the AI is more important
+            _safe.log_error()
+    print(json.dumps(out, ensure_ascii=False))
+
+
+def greeting(proj, fam, clean, vis):
+    """What the scientist sees: what exists, what the AI can see, and how to change it in normal words."""
+    import evidence as E
+    if not proj:
+        return "Kandra is on. For your research start Claude in a project folder, for example ~/plants_light."
+    rows, problem = E.register()
+    rows = [r for r in rows if r["project"] in fam]
+    new = sum(E.review(r) == "not reviewed" for r in rows)
+    bad = sum(r["effective_status"] in ("withdrawn", "provisional", "not_reproduced", "broken-link") for r in rows)
+    have = f"{E.plural(len(rows), 'result')} so far" + (f", {new} not reviewed" if new else "") + (f", {bad} provisional or no longer valid" if bad else "") if rows else "No results yet"
+    out = [f"Kandra, project {proj}. {have}. The list: ~/ledger/FINDINGS.md"]
+    if problem:
+        out.append("Attention: a register file is damaged, so the statuses can be wrong. Ask for help before you go on.")
+    if clean:
+        out += ["The AI sees: data, your decisions and earlier methods. All earlier results are hidden (clean start).", 'To change it, say: "end the clean start".']
+    elif vis:
+        out += ["The AI sees: this project, the data, your decisions, and the findings of all other projects.", 'To change it, say: "hide the other projects" or "start fresh, without earlier results".']
+    else:
+        out += ["The AI sees: this project, the data and your decisions. Findings of other projects are hidden.", 'To change it, say: "show the other projects" (for 60 minutes) or "start fresh, without earlier results".']
+    return "\n".join(out)
 
 
 def work_lines(proj, fam, clean):

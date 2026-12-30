@@ -104,6 +104,18 @@ class Scripts(T.Base):
         self.assertNotIn("deny", self.hook("scope_guard.py", clean_log=False, tool_name="Read", tool_input={"file_path": os.path.join(self.root, "P3", "x.md")}))
         self.assertIn("scope_guard.py", self.text(self.led, "hook_errors.log")); self.assertIn("logged an error", self.hook("session_card.py", clean_log=False, source="resume"))
 
+    def test_the_scientist_is_greeted(self):  # R-SES-5
+        start = lambda **kw: (self.hook("session_card.py", **dict({"source": "startup"}, **kw)), self.greeting)[1]
+        self.assertIn("project P1. No results yet", start()); self.assertIn("other projects are hidden", self.greeting)
+        self.result("f", claim="SECRET"); rid = self.result("f", claim="SECRET"); self.add("status", "--id", rid, "--status", "withdrawn")
+        self.assertIn("2 results so far, 1 not reviewed, 1 provisional or no longer valid", start()); self.assertNotIn("SECRET", self.greeting)
+        self.assertLessEqual(len(self.greeting.splitlines()), 4)
+        self.run_("on", script="scope.py"); self.assertIn("findings of all other projects", start(source="resume"))
+        self.run_("clean", script="scope.py"); self.assertIn("All earlier results are hidden", start(source="resume"))
+        self.assertEqual(start(source="compact"), "", "not in the middle of the work")
+        self.assertIn("start Claude in a project folder", start(session_id="home", cwd=self.root))
+        self.config(greeting=False); self.assertEqual(start(), "")
+
     def test_hidden_also_after_cd(self):  # R-SEE-1
         self.file("findings/F-001/F-001.md", os.path.join(self.root, "P3")); self.file("data/x.csv", os.path.join(self.root, "P3")); self.file("own.csv", self.proj)
         deny = lambda c: '"deny"' in self.hook("scope_guard.py", tool_name="Bash", tool_input={"command": c.replace("~", self.root)})

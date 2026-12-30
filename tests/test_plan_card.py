@@ -60,6 +60,9 @@ class Base(unittest.TestCase):
         if clean_log:
             e = os.path.join(self.led, "hook_errors.log")
             self.assertFalse(os.path.exists(e), os.path.exists(e) and open(e).read())
+        if script == "session_card.py" and r.stdout:
+            d = json.loads(r.stdout); self.greeting = d.get("systemMessage", "")
+            return d["hookSpecificOutput"]["additionalContext"]
         return r.stdout
 
     def says(self, text):

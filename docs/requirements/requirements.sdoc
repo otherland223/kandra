@@ -695,6 +695,21 @@ RELATIONS:
   VALUE: N-4
 
 [REQUIREMENT]
+UID: R-SES-5
+STATUS: Implemented
+PRIORITY: Must
+TITLE: The scientist is greeted
+STATEMENT: >>>
+At the start the scientist shall see in at most four lines which project it is, how many results need attention, what the AI can see, and how to change that in normal words. It shall be possible to switch the greeting off.
+<<<
+VERIFICATION: >>>
+Automated, and looked at once in a Claude Code window.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-5
+
+[REQUIREMENT]
 UID: R-SES-2
 STATUS: Implemented
 PRIORITY: Must

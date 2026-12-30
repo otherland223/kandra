@@ -5,6 +5,7 @@
 - New: a register for results, decisions, experiments and outputs. A decision changes the status of the results that it names and of registered results that build on them.
 - New: a data store with four tiers, checksums, a guard against changes and a checked backup. When a check finds a changed file, it makes the results of its experiment provisional.
 - New: six agents and two workflows for Claude Code, with a critic, and "critic-reviewed" only with a written verdict.
+- New: a greeting at the start of each session, and the scientist decides what the AI can see of other projects.
 - New: a plan card that takes its state from files and the register.
 - New: a demo that needs no account.
 - New: requirements and architecture as web pages, with links to the code and the tests.

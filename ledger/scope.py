@@ -10,7 +10,7 @@ definitions, dataset caveats and the data store are never hidden.
                              caveats stay visible, and earlier METHODS (ledger_query.py --methods)
   scope.py status
 
-Run 'on' only after the scientist asked for it. The session is identified by CLAUDE_CODE_SESSION_ID (set by Claude Code in Bash),
+The scientist can say it in normal words, or type the command after a '!' in Claude Code. Run 'on' only after the scientist asked for it. The session is identified by CLAUDE_CODE_SESSION_ID (set by Claude Code in Bash),
 LAB_SESSION_ID, or else the most recent session started in this folder. 'on'/'off' ask the scientist's permission.
 """
 import glob, json, os, sys, tempfile, time

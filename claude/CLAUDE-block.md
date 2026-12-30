@@ -115,7 +115,7 @@ to resume it. The scientist's rationale (why, founding observations, ongoing exp
    open". Same in both modes.
 11. **Data store.** Find data with `python3 ~/ledger/ledger_query.py --experiments --text …` and read it in place
    (shared_data/ or the owning project). In an empty new folder, offer once to create data/ analysis/ findings/ reports/.
-12. **Other projects.** Their findings are hidden by default (the scientist's decisions and dataset caveats are not). If they
+12. **Other projects.** The scientist reads at the start what you can see and how to change it. Their findings are hidden by default (the scientist's decisions and dataset caveats are not). If they
    would matter, say in one line that they exist; switch on only after the scientist asks: run `python3 ~/ledger/scope.py on`
    — the scientist approves the permission prompt. It switches itself off after 60 minutes; tell the scientist that in one line. Other projects' context files are hidden; the scientist's decisions from them are in
    the register (`ledger_query.py --decisions --text <project>`).

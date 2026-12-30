@@ -45,11 +45,24 @@ The register only knows links that were written down. A result that is registere
 4. The analyst works, and the critic reviews. The critic answers with accept, revise or reject. After three rounds on one step the scientist gets the last version, marked as provisional, and decides.
 5. The scientist gets the answer with the verdict and the main objection.
 
+## What the AI can see
+
+The scientist decides it, and reads the present state at the start of each session.
+
+| The scientist says | The AI sees |
+|---|---|
+| nothing | this project, the data, all decisions. Other projects are hidden |
+| "show the other projects" | also their findings, for 60 minutes |
+| "always show them in this folder" | the same, until it is switched off |
+| "start fresh, without earlier results" | data, decisions and earlier methods. The results of this project are hidden too |
+
+In the normal permission mode Claude Code asks before the AI changes it, so the AI cannot decide it alone. In a mode without questions nothing stops it. The same by hand, typed into Claude Code: `! python3 ~/ledger/scope.py on`, `off`, `clean`, `clean off` or `status`.
+
 ## The hooks
 
 | When | What |
 |---|---|
-| a session starts | shows what is unfinished and which results need attention |
+| a session starts | greets the scientist, and tells the AI what is unfinished and which results need attention |
 | the scientist writes | stores the message, and reminds the AI when it sounds like a decision, an expectation or a doubt |
 | an agent starts | refuses a critic whose request has words that give away the expected answer |
 | a file is read | hides the usual findings folders of other projects |
