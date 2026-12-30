@@ -1,6 +1,8 @@
-# Requirements: R-PLAN-1, R-PLAN-3, R-PLAN-4
 """What exists: files in the work folders and results in the register. Existence, dates and review state only —
-no claims and no numbers, so it is safe in a clean start. Read-only. Used by plan_card.py and handover.py."""
+no claims and no numbers, so it is safe in a clean start. Read-only. Used by plan_card.py and handover.py.
+
+@relation(R-PLAN-1, R-PLAN-3, R-PLAN-4, scope=file)
+"""
 import functools, os, re, sys, time, unicodedata
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import labcommon as C

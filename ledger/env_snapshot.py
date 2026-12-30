@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-# Requirements: R-REG-12
 """Writes which software was installed to ~/ledger/env/<date>_<time>.txt: Python packages of the system and of the folders
-venv and .venv of each project, and the programs in "version_commands" of config.json, for example ["Rscript --version"]."""
+venv and .venv of each project, and the programs in "version_commands" of config.json, for example ["Rscript --version"].
+
+@relation(R-REG-12, scope=file)
+"""
 import glob, os, shlex, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import labcommon as C

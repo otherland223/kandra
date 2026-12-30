@@ -64,6 +64,7 @@ For two or more critic-accepted interpretations from different data types.
    conclusion, or when their confounds differ. A negative result that agrees in direction informs but does not upgrade.
    Write the argument down. If uncertain, write "convergence observed but independence uncertain" and change nothing.
 3. **Upgrade** by one tier only if at least 2 independent data types agree and none is already strong.
+<!-- @relation(R-AI-9, scope=line) -->
 4. **Dissenting signals (required):** every result that did not converge, or "all data types agreed". Never leave it
    empty: hiding a disagreement is a failure of integrity.
 The upgrade holds only after the critic accepted it. Do not interpret the results anew.

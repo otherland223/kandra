@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-# Requirements: R-REV-3, R-PLAN-6
 """PreToolUse (Agent|Task): never prime the critic with the expected answer.
 
 - A lab-critic prompt that contains the expected result (main_hypothesis, "expected", or the text of one of the scientist's expectations in decisions.csv) is refused.
 - A lab-analyst start is never refused: it gets a one-line reminder about the plan rows (additionalContext).
 Any error: the call goes ahead and the error is logged.
+
+
+@relation(R-REV-3, R-PLAN-6, scope=file)
 """
 import json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

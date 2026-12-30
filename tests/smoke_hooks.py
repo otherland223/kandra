@@ -45,33 +45,51 @@ def case(name, script, payload, expect_deny=None, expect_text=None):
 
 cwd = os.path.join(ROOT, own)
 base = {"session_id": sid, "cwd": cwd}
-case("session card", "session_card.py", dict(base, hook_event_name="SessionStart", source="startup"), expect_text="KANDRA")  # R-SES-1
-case("prompt log + decision cue", "pi_prompt.py", dict(base, hook_event_name="UserPromptSubmit", prompt="smoke test: exclude the batch 3 samples"), expect_text="register it verbatim")  # R-SES-2
-case("own findings readable", "scope_guard.py", dict(base, tool_name="Read", tool_input={"file_path": f"{cwd}/findings/x.md"}), expect_deny=False)  # R-SEE-1
-case("other project's findings hidden", "scope_guard.py", dict(base, tool_name="Read", tool_input={"file_path": f"{ROOT}/{other}/findings/x.md"}), expect_deny=True)  # R-SEE-1
-case("other project's data readable", "scope_guard.py", dict(base, tool_name="Read", tool_input={"file_path": f"{ROOT}/{other}/data/x.csv"}), expect_deny=False)  # R-SEE-1
-case("shared_data readable", "scope_guard.py", dict(base, tool_name="Glob", tool_input={"path": f"{ROOT}/shared_data", "pattern": "*"}), expect_deny=False)  # R-SEE-1
-case("grep over the whole home denied", "scope_guard.py", dict(base, tool_name="Grep", tool_input={"pattern": "x", "path": ROOT}), expect_deny=True)  # R-SEE-1
-case("bash cat of other findings denied", "scope_guard.py", dict(base, tool_name="Bash", tool_input={"command": f"cat ~/{other}/findings/F-001*/F-001_manifest.json"}), expect_deny=True)  # R-SEE-1
-case("bash ledger script allowed", "scope_guard.py", dict(base, tool_name="Bash", tool_input={"command": "python3 ~/ledger/ledger_query.py --decisions --text batch"}), expect_deny=False)  # R-SEE-1
-case("cd keeps the start project", "scope_guard.py", dict(base, cwd=os.path.join(ROOT, other), tool_name="Read", tool_input={"file_path": f"{ROOT}/{other}/reports/JOURNAL.md"}), expect_deny=True)  # R-SEE-1
+# @relation(R-SES-1, scope=line)
+case("session card", "session_card.py", dict(base, hook_event_name="SessionStart", source="startup"), expect_text="KANDRA")
+# @relation(R-SES-2, scope=line)
+case("prompt log + decision cue", "pi_prompt.py", dict(base, hook_event_name="UserPromptSubmit", prompt="smoke test: exclude the batch 3 samples"), expect_text="register it verbatim")
+# @relation(R-SEE-1, scope=line)
+case("own findings readable", "scope_guard.py", dict(base, tool_name="Read", tool_input={"file_path": f"{cwd}/findings/x.md"}), expect_deny=False)
+# @relation(R-SEE-1, scope=line)
+case("other project's findings hidden", "scope_guard.py", dict(base, tool_name="Read", tool_input={"file_path": f"{ROOT}/{other}/findings/x.md"}), expect_deny=True)
+# @relation(R-SEE-1, scope=line)
+case("other project's data readable", "scope_guard.py", dict(base, tool_name="Read", tool_input={"file_path": f"{ROOT}/{other}/data/x.csv"}), expect_deny=False)
+# @relation(R-SEE-1, scope=line)
+case("shared_data readable", "scope_guard.py", dict(base, tool_name="Glob", tool_input={"path": f"{ROOT}/shared_data", "pattern": "*"}), expect_deny=False)
+# @relation(R-SEE-1, scope=line)
+case("grep over the whole home denied", "scope_guard.py", dict(base, tool_name="Grep", tool_input={"pattern": "x", "path": ROOT}), expect_deny=True)
+# @relation(R-SEE-1, scope=line)
+case("bash cat of other findings denied", "scope_guard.py", dict(base, tool_name="Bash", tool_input={"command": f"cat ~/{other}/findings/F-001*/F-001_manifest.json"}), expect_deny=True)
+# @relation(R-SEE-1, scope=line)
+case("bash ledger script allowed", "scope_guard.py", dict(base, tool_name="Bash", tool_input={"command": "python3 ~/ledger/ledger_query.py --decisions --text batch"}), expect_deny=False)
+# @relation(R-SEE-1, scope=line)
+case("cd keeps the start project", "scope_guard.py", dict(base, cwd=os.path.join(ROOT, other), tool_name="Read", tool_input={"file_path": f"{ROOT}/{other}/reports/JOURNAL.md"}), expect_deny=True)
 if synthesis:
     case("synthesis folder sees all", "scope_guard.py", dict(session_id=sid + "s", cwd=os.path.join(ROOT, synthesis[0]), tool_name="Read", tool_input={"file_path": f"{ROOT}/{other}/findings/x.md"}), expect_deny=False)
-case("primed critic refused", "agent_guard.py", dict(base, tool_name="Agent", tool_input={"subagent_type": "lab-critic", "prompt": "main_hypothesis: group A wins on test 2"}), expect_deny=True)  # R-REV-3
-case("clean critic allowed", "agent_guard.py", dict(base, tool_name="Agent", tool_input={"subagent_type": "lab-critic", "prompt": "Review analysis/20250304_x/ with rq1_null_hypothesis.json; never open vs_expectation.md"}), expect_deny=False)  # R-REV-3
+# @relation(R-REV-3, scope=line)
+case("primed critic refused", "agent_guard.py", dict(base, tool_name="Agent", tool_input={"subagent_type": "lab-critic", "prompt": "main_hypothesis: group A wins on test 2"}), expect_deny=True)
+# @relation(R-REV-3, scope=line)
+case("clean critic allowed", "agent_guard.py", dict(base, tool_name="Agent", tool_input={"subagent_type": "lab-critic", "prompt": "Review analysis/20250304_x/ with rq1_null_hypothesis.json; never open vs_expectation.md"}), expect_deny=False)
 for name, cmd in [("find ~ -name", "find ~ -name '*manifest*'"), ("find $HOME", "find $HOME -path '*findings*'"),
                   ("glob across projects", "cat ~/*/findings/*/F-001.md"), ("grep -r other root", f"grep -rl batch ~/{other}"),
                   ("ledger script + cat", f"python3 ~/ledger/ledger_query.py --text x; cat ~/{other}/findings/x")]:
     case(f"bash denied: {name}", "scope_guard.py", dict(base, tool_name="Bash", tool_input={"command": cmd}), expect_deny=True)
-case("grep on other project root denied", "scope_guard.py", dict(base, tool_name="Grep", tool_input={"pattern": "x", "path": f"{ROOT}/{other}"}), expect_deny=True)  # R-SEE-1
-case("other project's data/clean readable", "scope_guard.py", dict(base, tool_name="Grep", tool_input={"pattern": "x", "path": f"{ROOT}/{other}/data/clean"}), expect_deny=False)  # R-SEE-1
-case("other project's ledger docs hidden", "scope_guard.py", dict(base, tool_name="Read", tool_input={"file_path": f"{ROOT}/ledger/docs/{other}/F-001.md"}), expect_deny=True)  # R-SEE-1
+# @relation(R-SEE-1, scope=line)
+case("grep on other project root denied", "scope_guard.py", dict(base, tool_name="Grep", tool_input={"pattern": "x", "path": f"{ROOT}/{other}"}), expect_deny=True)
+# @relation(R-SEE-1, scope=line)
+case("other project's data/clean readable", "scope_guard.py", dict(base, tool_name="Grep", tool_input={"pattern": "x", "path": f"{ROOT}/{other}/data/clean"}), expect_deny=False)
+# @relation(R-SEE-1, scope=line)
+case("other project's ledger docs hidden", "scope_guard.py", dict(base, tool_name="Read", tool_input={"file_path": f"{ROOT}/ledger/docs/{other}/F-001.md"}), expect_deny=True)
 for txt in ["Hypothesis: group A wins", "Expected: group A wins on test 2.", "The expected direction is up", "The scientist's prediction is X",
             "main hypothesis: X", "We expect X"]:
     case(f"critic priming denied: {txt[:20]}", "agent_guard.py", dict(base, tool_name="Agent", tool_input={"subagent_type": "lab-critic", "prompt": txt}), expect_deny=True)
-case("critic told to open vs_expectation denied", "agent_guard.py", dict(base, tool_name="Agent", tool_input={"subagent_type": "lab-critic", "prompt": "Read analysis/x/vs_expectation.md too"}), expect_deny=True)  # R-REV-3
-case("critic 'expected call' priming denied", "agent_guard.py", dict(base, tool_name="Agent", tool_input={"subagent_type": "lab-critic", "prompt": "expected call: group A wins at every site"}), expect_deny=True)  # R-REV-3
-case("critic neutral 'should give' allowed", "agent_guard.py", dict(base, tool_name="Agent", tool_input={"subagent_type": "lab-critic", "prompt": "Check the script should give a table"}), expect_deny=False)  # R-REV-3
+# @relation(R-REV-3, scope=line)
+case("critic told to open vs_expectation denied", "agent_guard.py", dict(base, tool_name="Agent", tool_input={"subagent_type": "lab-critic", "prompt": "Read analysis/x/vs_expectation.md too"}), expect_deny=True)
+# @relation(R-REV-3, scope=line)
+case("critic 'expected call' priming denied", "agent_guard.py", dict(base, tool_name="Agent", tool_input={"subagent_type": "lab-critic", "prompt": "expected call: group A wins at every site"}), expect_deny=True)
+# @relation(R-REV-3, scope=line)
+case("critic neutral 'should give' allowed", "agent_guard.py", dict(base, tool_name="Agent", tool_input={"subagent_type": "lab-critic", "prompt": "Check the script should give a table"}), expect_deny=False)
 for txt, cue in [("Batch 3 doesn't count", "register it verbatim"), ("was that not validated?", "questioning"), ("I thought that one held", "questioning"),
                  ("ignore the batch 3 samples", "register it verbatim")]:
     case(f"cue: {txt[:24]}", "pi_prompt.py", dict(base, hook_event_name="UserPromptSubmit", prompt=txt), expect_text=cue)
@@ -82,26 +100,44 @@ csid = sid + "c"
 os.makedirs(os.path.join(LG, "state", "sessions"), exist_ok=True)
 json.dump({"session_id": csid, "cwd": cwd, "project": own, "clean": True}, open(os.path.join(LG, "state", "sessions", f"{csid}.json"), "w"))
 cb = {"session_id": csid, "cwd": cwd}
-case("clean: own findings hidden", "scope_guard.py", dict(cb, tool_name="Read", tool_input={"file_path": f"{cwd}/findings/x.md"}), expect_deny=True)  # R-SEE-3
-case("clean: own journal hidden", "scope_guard.py", dict(cb, tool_name="Read", tool_input={"file_path": f"{cwd}/reports/JOURNAL.md"}), expect_deny=True)  # R-SEE-3
-case("nested archive findings hidden", "scope_guard.py", dict(base, tool_name="Read", tool_input={"file_path": f"{ROOT}/{other}/old/findings/F-001/x.md"}), expect_deny=True)  # R-SEE-1
-case("clean: own data readable", "scope_guard.py", dict(cb, tool_name="Read", tool_input={"file_path": f"{cwd}/data/clean/x.csv"}), expect_deny=False)  # R-SEE-3
-case("clean: lab store readable", "scope_guard.py", dict(cb, tool_name="Read", tool_input={"file_path": f"{ROOT}/shared_data/x.rds"}), expect_deny=False)  # R-SEE-3
-case("clean: result listing denied", "scope_guard.py", dict(cb, tool_name="Bash", tool_input={"command": "python3 ~/ledger/ledger_query.py --text winners"}), expect_deny=True)  # R-SEE-3
-case("clean: decisions allowed", "scope_guard.py", dict(cb, tool_name="Bash", tool_input={"command": "python3 ~/ledger/ledger_query.py --decisions --text winners"}), expect_deny=False)  # R-SEE-3
-case("clean: method listing allowed", "scope_guard.py", dict(cb, tool_name="Bash", tool_input={"command": "python3 ~/ledger/ledger_query.py --methods --text forest"}), expect_deny=False)  # R-SEE-3
-case("clean: own method script readable", "scope_guard.py", dict(cb, tool_name="Read", tool_input={"file_path": f"{cwd}/findings/F-001/scripts/x.py"}), expect_deny=False)  # R-SEE-3
-case("clean: other project's script hidden", "scope_guard.py", dict(cb, tool_name="Read", tool_input={"file_path": f"{ROOT}/{other}/findings/F-001/scripts/x.py"}), expect_deny=True)  # R-SEE-3
+# @relation(R-SEE-3, scope=line)
+case("clean: own findings hidden", "scope_guard.py", dict(cb, tool_name="Read", tool_input={"file_path": f"{cwd}/findings/x.md"}), expect_deny=True)
+# @relation(R-SEE-3, scope=line)
+case("clean: own journal hidden", "scope_guard.py", dict(cb, tool_name="Read", tool_input={"file_path": f"{cwd}/reports/JOURNAL.md"}), expect_deny=True)
+# @relation(R-SEE-1, scope=line)
+case("nested archive findings hidden", "scope_guard.py", dict(base, tool_name="Read", tool_input={"file_path": f"{ROOT}/{other}/old/findings/F-001/x.md"}), expect_deny=True)
+# @relation(R-SEE-3, scope=line)
+case("clean: own data readable", "scope_guard.py", dict(cb, tool_name="Read", tool_input={"file_path": f"{cwd}/data/clean/x.csv"}), expect_deny=False)
+# @relation(R-SEE-3, scope=line)
+case("clean: lab store readable", "scope_guard.py", dict(cb, tool_name="Read", tool_input={"file_path": f"{ROOT}/shared_data/x.rds"}), expect_deny=False)
+# @relation(R-SEE-3, scope=line)
+case("clean: result listing denied", "scope_guard.py", dict(cb, tool_name="Bash", tool_input={"command": "python3 ~/ledger/ledger_query.py --text winners"}), expect_deny=True)
+# @relation(R-SEE-3, scope=line)
+case("clean: decisions allowed", "scope_guard.py", dict(cb, tool_name="Bash", tool_input={"command": "python3 ~/ledger/ledger_query.py --decisions --text winners"}), expect_deny=False)
+# @relation(R-SEE-3, scope=line)
+case("clean: method listing allowed", "scope_guard.py", dict(cb, tool_name="Bash", tool_input={"command": "python3 ~/ledger/ledger_query.py --methods --text forest"}), expect_deny=False)
+# @relation(R-SEE-3, scope=line)
+case("clean: own method script readable", "scope_guard.py", dict(cb, tool_name="Read", tool_input={"file_path": f"{cwd}/findings/F-001/scripts/x.py"}), expect_deny=False)
+# @relation(R-SEE-3, scope=line)
+case("clean: other project's script hidden", "scope_guard.py", dict(cb, tool_name="Read", tool_input={"file_path": f"{ROOT}/{other}/findings/F-001/scripts/x.py"}), expect_deny=True)
 for name, txt, deny in [("no plan named", "Run the test", False), ("plan without plan.json", "PLAN: analysis/none\nROWS: A1", False)]:
     case(f"analyst never refused: {name}", "agent_guard.py", dict(base, tool_name="Agent", tool_input={"subagent_type": "lab-analyst", "prompt": txt}), expect_deny=deny)
-case("data engineer needs no plan", "agent_guard.py", dict(base, tool_name="Agent", tool_input={"subagent_type": "lab-data_engineer", "prompt": "inventory"}), expect_deny=False)  # R-PLAN-6
-case("clean: existence look-up allowed", "scope_guard.py", dict(cb, tool_name="Bash", tool_input={"command": "python3 ~/ledger/plan_card.py find \"group A vs group B\""}), expect_deny=False)  # R-SEE-3
-case("raw data: rm refused", "store_guard.py", dict(base, tool_name="Bash", tool_input={"command": f"rm {ROOT}/shared_data/raw/x.csv"}), expect_deny=True)  # R-DATA-7
-case("raw data: edit refused", "store_guard.py", dict(base, tool_name="Edit", tool_input={"file_path": f"{ROOT}/shared_data/provider/x.csv"}), expect_deny=True)  # R-DATA-7
-case("raw data: reading allowed", "store_guard.py", dict(base, tool_name="Bash", tool_input={"command": f"cat {ROOT}/shared_data/raw/x.csv"}), expect_deny=False)  # R-DATA-7
-case("cue: where are we", "pi_prompt.py", dict(base, hook_event_name="UserPromptSubmit", prompt="where are we?"), expect_text="plan_card.py status")  # R-SES-2
-case("file write logged", "captured.py", dict(base, tool_name="Write", tool_input={"file_path": f"{cwd}/analysis/smoke.txt"}))  # R-SES-3
-case("broken payload fails open", "scope_guard.py", {"tool_name": "Read", "tool_input": None, "cwd": 5}, expect_deny=False)  # R-SES-4
+# @relation(R-PLAN-6, scope=line)
+case("data engineer needs no plan", "agent_guard.py", dict(base, tool_name="Agent", tool_input={"subagent_type": "lab-data_engineer", "prompt": "inventory"}), expect_deny=False)
+# @relation(R-SEE-3, scope=line)
+case("clean: existence look-up allowed", "scope_guard.py", dict(cb, tool_name="Bash", tool_input={"command": "python3 ~/ledger/plan_card.py find \"group A vs group B\""}), expect_deny=False)
+# @relation(R-DATA-7, scope=line)
+case("raw data: rm refused", "store_guard.py", dict(base, tool_name="Bash", tool_input={"command": f"rm {ROOT}/shared_data/raw/x.csv"}), expect_deny=True)
+# @relation(R-DATA-7, scope=line)
+case("raw data: edit refused", "store_guard.py", dict(base, tool_name="Edit", tool_input={"file_path": f"{ROOT}/shared_data/provider/x.csv"}), expect_deny=True)
+# @relation(R-DATA-7, scope=line)
+case("raw data: reading allowed", "store_guard.py", dict(base, tool_name="Bash", tool_input={"command": f"cat {ROOT}/shared_data/raw/x.csv"}), expect_deny=False)
+# @relation(R-SES-2, scope=line)
+case("cue: where are we", "pi_prompt.py", dict(base, hook_event_name="UserPromptSubmit", prompt="where are we?"), expect_text="plan_card.py status")
+# @relation(R-SES-3, scope=line)
+case("file write logged", "captured.py", dict(base, tool_name="Write", tool_input={"file_path": f"{cwd}/analysis/smoke.txt"}))
+# @relation(R-SES-4, scope=line)
+case("broken payload fails open", "scope_guard.py", {"tool_name": "Read", "tool_input": None, "cwd": 5}, expect_deny=False)
 shutil.rmtree(os.path.dirname(LG), ignore_errors=True)
 TOTAL = len(ran)
 print(f"hook smoke test: {TOTAL - len(fails)}/{TOTAL} ok" + (f"; FAILED: {', '.join(fails)}" if fails else ""))

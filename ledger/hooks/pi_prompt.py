@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-# Requirements: R-SES-2
-"""UserPromptSubmit: log the scientist's message verbatim; add short reminders when it states a decision or disputes a result."""
+"""UserPromptSubmit: log the scientist's message verbatim; add short reminders when it states a decision or disputes a result.
+
+@relation(R-SES-2, scope=file)
+"""
 import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _safe

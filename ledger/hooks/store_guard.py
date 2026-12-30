@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-# Requirements: R-DATA-7
 """PreToolUse on Write, Edit, NotebookEdit and Bash: registered data files are not changed, moved or deleted.
 
 Bash commands are checked as text. This stops accidents, not somebody who wants to get around it: a script or a program
 that writes into the store from inside is not seen here, but data_store.py check finds the change afterwards.
+
+
+@relation(R-DATA-7, scope=file)
 """
 import fnmatch, glob, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

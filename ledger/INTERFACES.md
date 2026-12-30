@@ -12,6 +12,7 @@ Every lab-* agent, skill and script uses exactly these names, paths, fields and 
 - **Data store:** `~/shared_data/raw/` (tier 1, made in this lab), `provider/` (tier 2, from a company or collaborator), `external/` (tier 3, public).
   Files get there only with `python3 ~/ledger/data_store.py add` and are read-only afterwards. Derived data (tier 4) stays in the project.
 - **Downloads:** into `<project>/data/incoming/`, then `data_store.py add … --tier 3 --move`.
+<!-- @relation(R-AI-6, scope=line) -->
 - **Shared standards:** `~/ledger/STANDARDS.md` and `~/ledger/FIELD.md`. Every agent reads both first.
 
 ## Files in `<workdir>`

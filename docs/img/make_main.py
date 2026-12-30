@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-# Requirements: R-QUA-1
 """Draws main.svg, main-narrow.svg and share.png from the real output of demo/demo.py.
 
 Usage: python3 docs/img/make_main.py [--check]     share.png needs rsvg-convert. Its source share.svg is checked, the PNG is not.
+
+
+@relation(R-QUA-1, scope=file)
 """
 import re, subprocess, sys
 from html import escape

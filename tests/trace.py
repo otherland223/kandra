@@ -1,18 +1,25 @@
 """From each requirement to its code and its tests, and from each code file to its place in the architecture.
 Fails when something that is built has no code, no test and no result by hand, or when a code file is in no component or in two.
-A Python test names its requirements behind "def test_...:", a shell check or hook case at the end of its line.
-A code file names them near its top: "# Requirements: R-..., R-...". An instruction to the AI is named by the requirement itself.
+The links are the markers of StrictDoc in the files themselves. StrictDoc reads them for the web pages, this script for the check
+without packages. StrictDoc says nothing about a marker in the wrong place, so this script does. The places are:
+scope=file in the docstring of a Python file or in a comment of a shell script, scope=function in the docstring of a function,
+scope=line in a comment of its own above the line, scope=range_start and range_end around several lines.
 python3 tests/trace.py                check
 python3 tests/trace.py write          check, and write docs/requirements/TESTS.md
-python3 tests/trace.py links FOLDER   write copies of the documents with links to tests, code and components, for the web pages"""
-# Requirements: R-QUA-3
+python3 tests/trace.py links FOLDER   write copies of the documents with links from the architecture, for the web pages
+
+@relation(R-QUA-3, scope=file)
+"""
+import ast
+import io
 import re
 import sys
+import tokenize
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs" / "requirements"
-IDS = r"R-[A-Z]+-\d+(?:, R-[A-Z]+-\d+)*"
+MARK = re.compile(r"@relation\((R-[A-Z]+-\d+(?:, R-[A-Z]+-\d+)*), scope=(file|function|line|range_start|range_end)\)")
 CODE = (".py", ".sh")
 ABOVE = {"Container": "System", "Component": "Container"}
 
@@ -35,21 +42,41 @@ def files():
             yield r.as_posix()
 
 
-def tests():
-    """File, name of the test, its requirements, first and last line."""
-    for f in sorted((ROOT / "tests").glob("*")):
-        if f.suffix not in CODE or f.name == "trace.py":
-            continue
-        lines = read(f).split("\n")
-        for n, line in enumerate(lines):
-            if m := re.match(rf"(\s*)def (test_\w+)\(.*# ({IDS})$", line):
-                end = next((k for k in range(n + 1, len(lines)) if lines[k].strip() and len(lines[k]) - len(lines[k].lstrip()) <= len(m[1])), len(lines))
-                while not lines[end - 1].strip():
-                    end -= 1
-                yield f.name, m[2][5:].replace("_", " "), m[3].split(", "), (n + 1, end)
-            elif m := re.match(rf"(?:check|say|run|case\() ?(?=\"([^\"]+)\"|(\S+)).*# ({IDS})$", line) or re.match(rf"# ({IDS}): (.+)$", line):
-                name, tags = (m[1] or m[2], m[3]) if m.re.groups == 3 else (m[2], m[1])
-                yield f.name, name, tags.split(", "), (n + 1, n + 1)
+def markers(f):
+    """Requirements, scope, name and lines of each marker that StrictDoc understands. The second value has the others."""
+    text = read(ROOT / f); lines = text.split("\n"); found, places = [], []
+    if f.endswith(".py"):
+        tree = ast.parse(text)
+        for node in [tree] + [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)]:
+            if ast.get_docstring(node):
+                doc, scope = node.body[0], "file" if node is tree else "function"
+                places += [(n, scope) for n in range(doc.lineno, doc.end_lineno + 1)]
+                found += [(m[1].split(", "), scope, getattr(node, "name", ""), None if node is tree else (node.lineno, node.end_lineno))
+                          for m in MARK.finditer(ast.get_docstring(node)) if m[2] == scope]
+        places += [(c.start[0], "line") for c in tokenize.generate_tokens(io.StringIO(text).readline) if c.type == tokenize.COMMENT and c.line.lstrip().startswith("#")]
+    else:
+        places = [(n, s) for n, l in enumerate(lines, 1) if re.match(r"\s*(#|<!--)", l) for s in ("file", "line")]
+        found += [(m[1].split(", "), "file", "", None) for l in lines if re.match(r"\s*(#|<!--)", l) for m in MARK.finditer(l) if m[2] == "file"]
+    wrong, start = [], {}
+    for n, l in enumerate(lines, 1):
+        for m in MARK.finditer(l):
+            if (n, "line" if m[2].startswith("range") else m[2]) not in places:
+                wrong.append(f"{f}:{n}: StrictDoc does not read scope={m[2]} here")
+            elif m[2] == "line":
+                found.append((m[1].split(", "), "line", title(lines[n]), (n + 1, n + 1)))
+            elif m[2] == "range_start":
+                start[m[1]] = n + 1
+            elif m[2] == "range_end":
+                a = start.pop(m[1], n)
+                found.append((m[1].split(", "), "range", title(lines[a - 1]), (a, n - 1)))
+        if "@" + "relation(" in l and not MARK.search(l) or re.search(r"#.*\bR-[A-Z]+-\d+", l) and "@" + "relation" not in l and f.endswith(CODE):
+            wrong.append(f"{f}:{n}: a requirement is named without a marker that StrictDoc reads")
+    return found, wrong + [f"{f}: the range for {r} has no end" for r in start]
+
+
+def title(line):
+    m = re.match(r"\s*(?:check|say|run|case\() ?(?:\"([^\"]+)\"|(\S+))", line)
+    return (m[1] or m[2]) if m else line.strip()
 
 
 def main(write, copy):
@@ -64,20 +91,24 @@ def main(write, copy):
         if place and place not in need[r]["places"]:
             need[r]["places"].append(place)
 
-    for file, name, tags, lines in tests():
-        for r in tags:
-            link(f"{file} ({name})", r, "tests", f"[{file}](../../tests/{file}) {name}", (f"tests/{file}", lines))
-    for f in files():
-        if f.endswith(CODE) and (m := re.search(rf"^# Requirements: ({IDS})$", read(ROOT / f), re.M)):
-            for r in m[1].split(", "):
-                link(f, r, "code", f"[{f}](../../{f})", (f, None))
+    marked = {}
+    for f in list(files()) + ["ledger/INTERFACES.md"]:
+        found, bad = markers(f); wrong += bad
+        for tags, scope, name, lines in found:
+            for r in tags:
+                marked.setdefault(f, set()).add(r)
+                if scope == "file" or not f.startswith("tests/"):
+                    link(f, r, "code", f"[{f}](../../{f})", (f, None))
+                else:
+                    name = name.removeprefix("test_").replace("_", " ") if scope == "function" else name
+                    link(f"{f} ({name})", r, "tests", f"[{Path(f).name}](../../{f}) {name}", (f, lines))
     for r, f in need.items():
         if f.get("INSTRUCTED_IN"):
             p, words = f["INSTRUCTED_IN"].split(": ", 1)
-            if (ROOT / p).is_file() and words in read(ROOT / p):
-                link(r, r, "code", f"[{p}](../../{p})", (p, None))
-            else:
+            if not (ROOT / p).is_file() or words not in read(ROOT / p):
                 wrong.append(f"{r}: '{words}' is not in {p}")
+            elif r not in marked.get(p, ()):
+                wrong.append(f"{r}: {p} has no marker for it")
     for r, what, when, result in re.findall(r"^\| (R-[A-Z]+-\d+) \| (.+?) \| (.+?) \| (.+?) \|$", read(DOCS / "manual-checks.md"), re.M):
         link("manual-checks.md", r, "manual", f"{when}: {result}")
 
@@ -118,16 +149,13 @@ def main(write, copy):
 
 
 def add_links(folder, need, elements, where):
-    """Links with line numbers are only in the copy, because in the original they would soon be wrong."""
+    """The files and requirements of each component. The links of the requirements themselves are the markers in the code."""
     for name in ("requirements.sdoc", "architecture.sdoc"):
         out = []
         for block in re.split(r"\n(?=\[)", read(DOCS / name)):
             uid = (re.search(r"^UID: (.*)$", block, re.M) or [0, ""])[1]
             more = ""
-            if block.startswith("[REQUIREMENT]"):
-                for path, lines in need[uid]["places"]:
-                    more += f"- TYPE: File\n  VALUE: {path}\n" + (f"  LINE_RANGE: {lines[0]}, {lines[1]}\n" if lines else "")
-            elif block.startswith("[ELEMENT]") and elements[uid]["C4_LEVEL"] == "Component":
+            if block.startswith("[ELEMENT]") and elements[uid]["C4_LEVEL"] == "Component":
                 mine = [f for f, us in where.items() if us == [uid]]
                 more = "".join(f"- TYPE: Parent\n  VALUE: {r}\n  ROLE: Allocated\n" for r, f in need.items() if any(p in mine and not lines for p, lines in f["places"]))
                 more += "".join(f"- TYPE: File\n  VALUE: {f}\n" for f in mine)

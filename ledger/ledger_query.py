@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# Requirements: R-REG-10, R-REV-4, R-SEE-1, R-SEE-3, R-OUT-1
 """Look up results in the register, filtered to the current project unless cross-project visibility is on.
 
   ledger_query.py [--project P] [--status S] [--text WORDS] [--all-projects]
@@ -9,6 +8,9 @@ Project defaults to the project of the current folder. Other projects' results a
 The scientist's decisions and dataset caveats are never hidden: use --decisions or --experiments.
 --cited-in FILE checks a draft: the status of each result it cites, never a claim. Exit code 1 when one must go.
 Methods are not findings: --methods [--all-projects] lists ids, status and scripts of earlier analyses, never what they found.
+
+
+@relation(R-REG-10, R-REV-4, R-SEE-1, R-SEE-3, R-OUT-1, scope=file)
 """
 import argparse, glob, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

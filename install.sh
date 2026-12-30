@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Requirements: R-SET-1, R-SET-2
+# @relation(R-SET-1, R-SET-2, scope=file)
 # Kandra — install for the current user. Additive and reversible (see uninstall.sh).
 #   bash install.sh [--dry-run] [--no-hooks]
 # --dry-run          print what would be written, change nothing

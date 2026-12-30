@@ -36,6 +36,13 @@ for page in (out / here).glob("*.md*.html"):      # files that are not on the we
     t = re.sub(r'href="\.\./([\w-]+\.md)"', r'href="https://github.com/otherland223/kandra/blob/main/docs/\1"', t)
     t = re.sub(r'href="([\w-]+\.(?:sdoc|md))"', r'href="\1.html"', t)
     page.write_text(t, encoding="utf-8")
+mark = re.compile(r"@relation\((R-[A-Z]+-\d+(?:, R-[A-Z]+-\d+)*), scope=(?!range_end)\w+\)")      # every marker in the code is a link on the page
+code = out.parents[1] / "kandra"
+want = sorted((str(f.relative_to(code)), r) for f in code.rglob("*") if f.suffix in (".py", ".sh", ".md") and "docs/requirements" not in str(f.relative_to(code)) or f.name == "render.sh" for m in mark.finditer(f.read_text(encoding="utf-8")) for r in m[1].split(", "))
+have = sorted(re.findall(r'_source_files/([^"#]+)\.html#(R-[A-Z]+-\d+)#', "\n".join(sorted(set(re.findall(r'href="[^"]*_source_files[^"]*"', (out / here / "requirements.sdoc.html").read_text(encoding="utf-8")))))))
+if want != have or not want:
+    sys.exit(f"{len(want)} markers in the code, but {len(have)} links on the page: {sorted(set(want) ^ set(have))[:10]}")
+print(f"{len(have)} markers in the code are links on the page")
 missing = {f"{p.relative_to(out)}: {l}" for p in out.rglob("*.html") if "_source_files" not in p.parts for l in re.findall(r'(?:href|src)="([^"#:?]+)["#?]', p.read_text(encoding="utf-8")) if not (p.parent / l).exists() and l != "../index.html"}
 if missing:
     sys.exit("links that lead nowhere:\n" + "\n".join(sorted(missing)[:20]))

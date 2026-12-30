@@ -93,7 +93,8 @@ class Base(unittest.TestCase):
 
 
 class Undelivered(Base):
-    def test_finds_unreported_results(self):  # R-PLAN-1, R-PLAN-4, R-SES-1
+    def test_finds_unreported_results(self):
+        """@relation(R-PLAN-1, R-PLAN-4, R-SES-1, scope=function)"""
         """The card finds results of an older folder although no row was updated."""
         self.run_("show", self.w); self.says("yes"); self.run_("approve", self.w, "--rows", "A1,A2")
         self.assertNotIn("deny", self.analyst(f"Work in {self.w}, rows A1 and A2"))
@@ -128,7 +129,8 @@ class Undelivered(Base):
             self.assertNotIn("SECRET", text); self.assertNotIn("0.91", text)
             self.assertNotIn("never run", text.replace("never 'it was never run'", ""))
 
-    def test_old_folder_without_plan_json(self):  # R-PLAN-1
+    def test_old_folder_without_plan_json(self):
+        """@relation(R-PLAN-1, scope=function)"""
         """An older folder has only plan.md, and file names that do not carry a row id."""
         os.remove(os.path.join(self.w, "plan.json"))
         self.file("plan.md", text="# plan\n- [ ] screen_1 — group A vs group B\n")
@@ -143,7 +145,8 @@ class Undelivered(Base):
 
 
 class Card(Base):
-    def test_evidence_decides(self):  # R-PLAN-1
+    def test_evidence_decides(self):
+        """@relation(R-PLAN-1, scope=function)"""
         self.assertIn("not started: no files found in analysis/20250304_x", self.row("A1"))
         self.file("A1_null_hypothesis.json"); self.file("A12_other.csv")
         self.assertNotIn("computed", self.row("A1"))                           # a pre-registration or another id is not a result
@@ -161,16 +164,19 @@ class Card(Base):
         self.run_("set", self.w, "--row", "A1", "--status", "not-started")
         self.assertIn("negative or rejected", self.row("A1"))                  # a note cannot hide what the register says
 
-    def test_negative_is_not_told_before_review(self):  # R-PLAN-3
+    def test_negative_is_not_told_before_review(self):
+        """@relation(R-PLAN-3, scope=function)"""
         self.result("analysis/20250304_x/A1_screen.csv")
         self.assertIn("computed, NOT reviewed", self.run_("set", self.w, "--row", "A1", "--status", "negative"))
 
-    def test_shown_but_unreviewed_stays_visible(self):  # R-PLAN-3
+    def test_shown_but_unreviewed_stays_visible(self):
+        """@relation(R-PLAN-3, scope=function)"""
         self.result("analysis/20250304_x/A1_screen.csv")
         self.assertIn("NOT reviewed: 1 result", self.run_("set", self.w, "--row", "A1", "--status", "shown"))
         self.assertIn("shown to the scientist 0/2", self.hook("session_card.py", source="resume"))
 
-    def test_links_by_hand_and_by_name(self):  # R-PLAN-1
+    def test_links_by_hand_and_by_name(self):
+        """@relation(R-PLAN-1, scope=function)"""
         rid = self.result("elsewhere.csv"); f = self.file("out/table.csv")
         out = self.run_("set", self.w, "--row", "A2", "--results", f"{rid},R-9999", "--files", "out/table.csv;nope.csv")
         self.assertIn("1 result registered", out); self.assertIn("1 file", out)
@@ -180,7 +186,8 @@ class Card(Base):
         self.assertIn("1 file", self.row("A1"))
         self.assertTrue(os.path.exists(f))
 
-    def test_stalled_and_relaunched(self):  # R-PLAN-3
+    def test_stalled_and_relaunched(self):
+        """@relation(R-PLAN-3, scope=function)"""
         self.run_("set", self.w, "--rows", "A1,A2", "--status", "running")
         self.assertIn("running since", self.row("A1")); self.assertNotIn("STALLED", self.row("A1"))
         self.backdate("plan_log.jsonl")
@@ -193,13 +200,15 @@ class Card(Base):
         self.assertNotIn("BLOCKED", self.row("A1")); self.assertIn("running since", self.row("A1"))
         self.run_("set", self.w, "--row", "A1", "--status", "done", ok=False)             # nobody can declare a row done
 
-    def test_dropped_can_come_back(self):  # R-PLAN-3
+    def test_dropped_can_come_back(self):
+        """@relation(R-PLAN-3, scope=function)"""
         self.assertIn("dropped", self.run_("set", self.w, "--row", "A2", "--status", "dropped", "--note", "not needed"))
         self.assertIn("1 row:", self.run_("status", self.w))
         self.run_("set", self.w, "--row", "A2", "--status", "not-started")
         self.assertNotIn("dropped", self.row("A2"))
 
-    def test_bad_plans(self):  # R-PLAN-6
+    def test_bad_plans(self):
+        """@relation(R-PLAN-6, scope=function)"""
         self.plan(dict(PLAN, limits=[], existing_methods="none"))
         self.assertIn("gaps: 'limits' is empty", self.run_("show", self.w))                # a gap is named, not refused
         for bad in ({"rows": []}, dict(PLAN, rows=PLAN["rows"] * 2), dict(PLAN, rows=[{"id": "a b"}]), [1], dict(PLAN, rows="x")):
@@ -212,7 +221,8 @@ class Card(Base):
         self.assertIn("cannot be read", self.analyst(f"{self.w} A1"))
         self.assertIn("1 file", self.run_("find", "group A vs group B"))
 
-    def test_status_from_another_folder(self):  # R-PLAN-1
+    def test_status_from_another_folder(self):
+        """@relation(R-PLAN-1, scope=function)"""
         os.makedirs(os.path.join(self.root, "P9")); self.proj = os.path.join(self.root, "P9")
         self.assertIn("| A1 |", self.run_("status"))                                       # the session belongs to P1
         self.sid = "s9"; self.hook("session_card.py", source="startup")
@@ -221,13 +231,15 @@ class Card(Base):
 
 
 class Reply(Base):
-    def test_partial_yes_approve_first(self):  # R-PLAN-2
+    def test_partial_yes_approve_first(self):
+        """@relation(R-PLAN-2, scope=function)"""
         self.run_("show", self.w); self.says("yes but change row 2")
         self.run_("approve", self.w, "--rows", "A1")
         self.tick(); self.edit(method="simple test"); self.run_("show", self.w)
         self.assertNotIn("**", self.row("A1")); self.assertIn("CHANGED (method), waits for your reply", self.row("A2"))
 
-    def test_partial_yes_show_first(self):  # R-PLAN-2
+    def test_partial_yes_show_first(self):
+        """@relation(R-PLAN-2, scope=function)"""
         self.run_("show", self.w); self.says("yes but change row 2")
         self.tick(); self.edit(method="simple test"); self.run_("show", self.w); self.run_("show", self.w)
         out = self.run_("approve", self.w, "--rows", "A1")
@@ -237,7 +249,8 @@ class Reply(Base):
         self.tick(); self.says("fine"); self.run_("approve", self.w, "--rows", "A2")
         self.assertNotIn("**", self.row("A2")); self.assertNotIn("**", self.row("A1"))
 
-    def test_changes_after_the_yes_are_visible(self):  # R-PLAN-2
+    def test_changes_after_the_yes_are_visible(self):
+        """@relation(R-PLAN-2, scope=function)"""
         self.run_("show", self.w); self.says("ok"); self.run_("approve", self.w, "--rows", "A1 and A2")
         p = json.loads(json.dumps(PLAN)); p["left_out"].append({"what": "half the items", "why": "filter"}); p["limits"] = ["other"]; p["rows"].pop()
         self.plan(p)
@@ -247,7 +260,8 @@ class Reply(Base):
         self.assertIn("| A2 | | | | | **was on the card you saw, then taken out", out)
         self.assertIn("ask the scientist about A2", self.hook("session_card.py", source="resume"))
 
-    def test_reply_is_a_record(self):  # R-PLAN-2
+    def test_reply_is_a_record(self):
+        """@relation(R-PLAN-2, scope=function)"""
         self.assertIn("NO message from the scientist", self.run_("approve", self.w, "--rows", "A1"))        # never shown: recorded, and said so
         self.assertIn("No message of yours was found", self.run_("status", self.w))
         self.run_("show", self.w); self.tick()
@@ -263,7 +277,8 @@ class Reply(Base):
         s = open(p, encoding="utf-8").read().replace(",", ";"); open(p, "w", encoding="utf-8").write(s)
         self.assertIn("your wording", self.run_("approve", self.w, "--rows", "A1", "--words", "yes"))     # unreadable log
 
-    def test_expectation_does_not_reach_the_critic(self):  # R-REV-3
+    def test_expectation_does_not_reach_the_critic(self):
+        """@relation(R-REV-3, scope=function)"""
         self.run_("show", self.w); self.says("yes, it should show only group K as winner"); self.run_("approve", self.w, "--rows", "A1")
         self.assertNotIn("group K", self.run_("--decisions", script="ledger_query.py"))
         self.assertNotIn("group K", self.run_("status", self.w))
@@ -271,7 +286,8 @@ class Reply(Base):
 
 
 class Hook(Base):
-    def test_analyst_is_never_refused(self):  # R-PLAN-6
+    def test_analyst_is_never_refused(self):
+        """@relation(R-PLAN-6, scope=function)"""
         for d in (self.w, f'"{self.w}"', "P1/analysis/20250304_x", self.w + "/plan.json", "analysis/20250304_x (approved)"):
             for r in ("A1 and A2", "A1 (first comparison)", "A1.", "all", "[A1, A2]", ""):
                 self.assertNotIn("permissionDecision", self.analyst(f"Plan: {d} Rows: {r}"))
@@ -281,12 +297,14 @@ class Hook(Base):
         os.remove(os.path.join(self.w, "plan.json"))
         self.assertEqual(self.analyst("Run it"), "")                                       # older folders without a card
 
-    def test_reminder_names_undelivered_rows(self):  # R-PLAN-6
+    def test_reminder_names_undelivered_rows(self):
+        """@relation(R-PLAN-6, scope=function)"""
         self.file("A1_screen.csv"); self.result(os.path.join(self.w, "A1_screen.csv"))
         self.assertIn("computed but not shown to the scientist yet: A1", self.analyst(f"{self.w}: follow-up on row A2"))
         self.assertIn("A1 already has files or results", self.analyst(f"{self.w}: A1"))
 
-    def test_start_card_keeps_safety_lines(self):  # R-SES-1
+    def test_start_card_keeps_safety_lines(self):
+        """@relation(R-SES-1, scope=function)"""
         open(os.path.join(self.led, "OVERVIEW_P1.txt"), "w").write("\n".join(f"line {i} claim" for i in range(8)))
         open(os.path.join(self.led, "hook_errors.log"), "w").write("x")
         self.file("plan.md", text="- [ ] todo\n")
@@ -307,7 +325,8 @@ class Hook(Base):
 
 
 class Robust(Base):
-    def test_parallel_writers(self):  # R-REG-7
+    def test_parallel_writers(self):
+        """@relation(R-REG-7, scope=function)"""
         self.run_("show", self.w)
         p = json.loads(json.dumps(PLAN)); p["rows"] = [dict(PLAN["rows"][0], id=f"B{i}") for i in range(15)]; self.plan(p)
         jobs = [lambda i=i: self.analyst(f"{self.w} row B{i}") for i in range(15)] * 3 + [lambda: self.run_("show", self.w)] * 10
@@ -317,7 +336,8 @@ class Robust(Base):
         self.assertEqual(sum(e["event"] == "set" for e in log), 45); self.assertEqual(sum(e["event"] == "shown" for e in log), 11)
         self.assertFalse([f for f in os.listdir(self.w) + os.listdir(self.led) if f.endswith(".tmp") or "damaged" in f])
 
-    def test_truncated_log(self):  # R-REG-7
+    def test_truncated_log(self):
+        """@relation(R-REG-7, scope=function)"""
         self.run_("show", self.w); self.says("ok"); self.run_("approve", self.w, "--rows", "A1,A2"); self.result("analysis/20250304_x/A1.csv")
         p = os.path.join(self.led, "plan_log.jsonl")
         raw = open(p, "rb").read(); open(p, "wb").write(raw[:-40])                          # the last line (the scientist's reply) is cut
@@ -330,7 +350,8 @@ class Robust(Base):
         open(p, "wb").write(b"\x00\xff garbage"); self.run_("status", self.w)
         self.run_("set", self.w, "--row", "A1", "--status", "blocked", "--note", "again"); self.assertIn("BLOCKED", self.row("A1"))
 
-    def test_damaged_register_is_reported(self):  # R-REG-7
+    def test_damaged_register_is_reported(self):
+        """@relation(R-REG-7, scope=function)"""
         self.result("analysis/20250304_x/A1.csv")
         p = os.path.join(self.led, "results.csv")
         s = open(p, encoding="utf-8").read().replace(",", ";"); open(p, "w", encoding="utf-8").write(s)
@@ -338,7 +359,8 @@ class Robust(Base):
                     self.run_("--methods", script="ledger_query.py")):
             self.assertIn("register cannot be read", out)
 
-    def test_damaged_decisions_do_not_revive_a_result(self):  # R-REG-7
+    def test_damaged_decisions_do_not_revive_a_result(self):
+        """@relation(R-REG-7, scope=function)"""
         rid = self.result("f"); add = lambda *a: self.run_(*a, script="ledger_add.py")
         add("status", "--id", rid, "--status", "critic_accepted"); add("decision", "--quote", "wrong", "--effect", "withdrawn", "--applies-to", rid)
         self.assertIn("withdrawn=1", self.run_(script="ledger_check.py"))
@@ -356,7 +378,8 @@ class Robust(Base):
             with open(p, "w", encoding="utf-8") as fh:
                 fh.write(good)
 
-    def test_large_register(self):  # R-REG-11
+    def test_large_register(self):
+        """@relation(R-REG-11, scope=function)"""
         """About 7 MB: 9000 rows, the latest row per result wins, every command within the hook limits."""
         p = os.path.join(self.led, "results.csv")
         self.result("analysis/20250304_x/A1.csv")
@@ -382,7 +405,8 @@ class Linked(Base):
     def read(self, path, tool="Read"):
         return '"deny"' in self.hook("scope_guard.py", tool_name=tool, tool_input={"file_path": path, "path": path, "pattern": "x"})
 
-    def test_linked_project_is_readable(self):  # R-SEE-4
+    def test_linked_project_is_readable(self):
+        """@relation(R-SEE-4, scope=function)"""
         self.result("f", claim="linked claim"); old = self.file("findings/F-001_x/notes.md", self.proj)
         self.proj, self.sid = os.path.join(self.root, "P1_2"), "s2"; os.makedirs(self.proj)
         self.hook("session_card.py", source="startup")
@@ -395,7 +419,8 @@ class Linked(Base):
         self.run_("clean", script="scope.py")
         self.assertTrue(self.read(old)); self.assertFalse(self.read(os.path.join(self.root, "P1", "findings", "F-001_x", "s.py")))
 
-    def test_methods(self):  # R-SEE-3
+    def test_methods(self):
+        """@relation(R-SEE-3, scope=function)"""
         doc = self.file("findings/F-003_x/F-003.md", self.proj, text="# SECRET\n## Method\nLinear model, `scripts/a.py`. The score was 0.91. group K highest\n## Result\nSECRET\n")
         self.file("findings/F-004_x/F-004.md", self.proj, text="# SECRET\n## Method\nsee scripts/b.py\n")
         rid = self.result("f", claim="SECRET"); self.run_("status", "--id", rid, "--status", "withdrawn", "--doc", doc, script="ledger_add.py")
@@ -410,7 +435,8 @@ class Linked(Base):
         self.assertFalse(self.read(os.path.join(self.w, "scripts/p.py"))); self.assertTrue(self.read(doc))
         self.assertIn("without --text", self.run_("--methods", "--text", "zzz", script="ledger_query.py"))
 
-    def test_handover(self):  # R-PLAN-5
+    def test_handover(self):
+        """@relation(R-PLAN-5, scope=function)"""
         self.config(linked_projects={"P1_2": ["P1", "GONE"]})
         self.file("plan.md", text="- [ ] A1_screen — lab-analyst — todo\n- [x] lost_piece — x — done\n" + "filler SECRETTEXT\n" * 30000 + "## Open questions\n- SECRET\n")
         self.assertGreater(os.path.getsize(os.path.join(self.w, "plan.md")), 500000)

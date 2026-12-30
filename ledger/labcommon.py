@@ -1,5 +1,7 @@
-# Requirements: R-REG-7, R-REG-11
-"""Shared settings for the lab ledger scripts (standard library only)."""
+"""Shared settings for the lab ledger scripts (standard library only).
+
+@relation(R-REG-7, R-REG-11, scope=file)
+"""
 import os
 
 _HERE = os.path.dirname(os.path.abspath(__file__))

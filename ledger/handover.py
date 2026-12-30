@@ -1,6 +1,8 @@
-# Requirements: R-PLAN-5
 """Draft handover: what exists for a project and the projects it continues (run as: plan_card.py handover [PROJECT]).
-The document goes to ~/ledger/handover/<project>.md. The terminal shows counts and states only, no names from the scientist's work."""
+The document goes to ~/ledger/handover/<project>.md. The terminal shows counts and states only, no names from the scientist's work.
+
+@relation(R-PLAN-5, scope=file)
+"""
 import json, os, re, sys
 import labcommon as C
 import evidence as E

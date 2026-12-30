@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# Requirements: R-DATA-1, R-DATA-2, R-DATA-3, R-DATA-4, R-DATA-5, R-DATA-6, R-DATA-8
 """The lab's data files: where they are, where they came from, and whether they are still the same.
 
 Four tiers. The tier says how bad it is to lose a file:
@@ -24,6 +23,9 @@ Four tiers. The tier says how bad it is to lose a file:
   data_store.py status
 
 A file that changed or is missing makes every result of its experiment provisional (ledger_check.py).
+
+
+@relation(R-DATA-1, R-DATA-2, R-DATA-3, R-DATA-4, R-DATA-5, R-DATA-6, R-DATA-8, scope=file)
 """
 import argparse, contextlib, fcntl, glob, hashlib, json, os, re, shutil, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -283,7 +285,7 @@ def status(a):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(description=__doc__.split("@relation")[0].rstrip(), formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
     sp.add_parser("init")
     p = sp.add_parser("add")

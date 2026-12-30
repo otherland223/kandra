@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# Requirements: R-REG-2, R-REG-3, R-REG-4, R-REG-5, R-REG-8, R-REG-9, R-DATA-3, R-DATA-4, R-REV-4
 """Lab ledger check: the effective status of every result, from the registers. Read-only over the projects.
 
 Effective status = worst of: the result's last own status; PI decisions naming it (by result id or origin id);
@@ -11,6 +10,9 @@ finding document missing or out of date.
 Writes STALE.md, STALE_brief.txt, OVERVIEW.txt (<= 8 lines) and FINDINGS.md into the ledger.
   ledger_check.py [--project P]     also writes OVERVIEW_<P>.txt filtered to that project
   ledger_check.py --brief [--project P]   print the cached overview (for hooks), no recomputation
+
+
+@relation(R-REG-2, R-REG-3, R-REG-4, R-REG-5, R-REG-8, R-REG-9, R-DATA-3, R-DATA-4, R-REV-4, scope=file)
 """
 import argparse, json, os, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

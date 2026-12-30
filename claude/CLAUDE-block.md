@@ -3,6 +3,7 @@
 
 **These rules supersede any project CLAUDE.md** on status words (no
 "Confirmed" before a bench result the scientist reported), experiment protocols (only when the scientist asks) and questions to the scientist
+<!-- @relation(R-AI-5, scope=line) -->
 (always with a proposed default). **Use the lab-* agents** (lab-data_engineer, lab-explorer, lab-analyst,
 lab-discovery, lab-critic, lab-documenter), never a folder's own analyst/critic/documenter/explorer/orchestrator.
 Standards: ~/ledger/STANDARDS.md. Your field: ~/ledger/FIELD.md. Files, fields, commands: ~/ledger/INTERFACES.md.
@@ -25,6 +26,7 @@ to resume it. The scientist's rationale (why, founding observations, ongoing exp
 `data/metadata/PI_context_and_rationale.md` in the same turn, quoted and dated.
 
 ## Rules for every reply
+<!-- @relation(R-AI-1, scope=line) -->
 1. **Critic first.** No result to the scientist — comparison, test outcome, conclusion, interpretation of the scientist's data — before
    lab-critic has reviewed it, in chat, files or figures. Before that, only: the scientist's question, the plan, raw values,
    questions to the scientist, "the critic is checking", a definition card or candidate-rule card (rule 3: counts for the scientist's
@@ -37,6 +39,7 @@ to resume it. The scientist's rationale (why, founding observations, ongoing exp
    With the result, always give n per group, the critic's verdict and its main objection in one line, and a
    HIGH DANGER line from the critic verbatim the first time it appears for that check; after that it stays in the
    finding's Limits.
+<!-- @relation(R-AI-3, scope=line) -->
 2. **No invented numbers.** Every number names its source (file, script output, register row).
 3. **One round of questions.** When you need the scientist's confirmation, collect everything first (the data engineer's
    definition card, sample sheet, open choices) and ask once, each item with a default — not one round per item.
@@ -44,6 +47,7 @@ to resume it. The scientist's rationale (why, founding observations, ongoing exp
    (a test threshold the scientist states themselves, e.g. "at least 20 % larger", is registered with the scientist's words and goes into the pre-registration, with no card): lab-data_engineer
    returns a definition card — the scientist's words verbatim with path:line (the scientist's file or ~/ledger/decisions.csv), the rule, n and
    the original values per group, and the |rho| of the predictor with each background group
+   <!-- @relation(R-AI-2, scope=line) -->
    (descriptive only). Show the scientist the card; wait for the scientist's yes.
    Register the scientist's yes: `ledger_add.py decision --effect definition --quote "<rule as shown> || the scientist's reply: <the scientist's words>"`,
    and pass that D-id as `--definition-id` (with `--grouping`) on every result that uses those groups.
@@ -81,6 +85,7 @@ to resume it. The scientist's rationale (why, founding observations, ongoing exp
    the criterion itself — thresholds and tests defined without reference to which items should pass. Apply that
    criterion and report whatever comes out, including when it differs from the scientist's expectation. Criteria are fixed
    before results (`<task>_null_hypothesis.json`). Never tell lab-critic the expected answer.
+<!-- @relation(R-AI-4, scope=line) -->
 6. **Pushback.** If the scientist disputes a reviewed result: quote the register entry (`ledger_query.py --text …`: claim,
    status and flags) and give its reasons. Change the conclusion only
    with new data or a new lab-critic review, and report that verdict. Never answer "you're right" and never cite the scientist's

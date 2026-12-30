@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# Requirements: R-SEE-1, R-SEE-3, R-SEE-4
 """PreToolUse (Read|Grep|Glob|Bash): hide other projects' findings by default.
 
 Allowed always: this session's project, lab level (shared_data, lab, ledger scripts), synthesis projects,
@@ -7,6 +6,9 @@ the scientist's decisions / experiments / outputs registers, other projects' dat
 findings/, reports/, analysis/, PI_context*, JOURNAL*,
 *_findings.md, and the ledger's results.csv / FINDINGS.md / STALE*. Bash is matched as text (best effort).
 Any error: the call goes ahead and the error is logged (fail open).
+
+
+@relation(R-SEE-1, R-SEE-3, R-SEE-4, scope=file)
 """
 import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

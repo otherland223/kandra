@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-# Requirements: R-SES-1, R-SES-5, R-REG-11
 """SessionStart (startup|resume|clear|compact): fix this session's project and print the start card for the AI (≤ 15 lines)
-and a greeting that the scientist sees."""
+and a greeting that the scientist sees.
+
+@relation(R-SES-1, R-SES-5, R-REG-11, scope=file)
+"""
 import glob, json, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _safe

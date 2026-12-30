@@ -1,5 +1,7 @@
-# Requirements: R-SES-4
-"""Shared guard: hooks never block or confuse a session. Exit 0 always; errors go to hook_errors.log."""
+"""Shared guard: hooks never block or confuse a session. Exit 0 always; errors go to hook_errors.log.
+
+@relation(R-SES-4, scope=file)
+"""
 import json, os, sys, time, traceback
 LEDGER = os.environ.get("LEDGER_DIR", os.path.expanduser("~/ledger"))
 sys.path.insert(0, LEDGER)

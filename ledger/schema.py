@@ -1,5 +1,7 @@
-# Requirements: R-REG-4, R-REG-7
-"""One source of truth for the register columns and status words."""
+"""One source of truth for the register columns and status words.
+
+@relation(R-REG-4, R-REG-7, scope=file)
+"""
 
 RESULTS = ["result_id", "ts", "project", "line", "claim", "source", "exp_ids", "definition_id", "script_path",
            "figure_paths", "doc_path", "status", "builds_on", "contradicts", "critical_open",

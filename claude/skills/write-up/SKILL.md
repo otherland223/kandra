@@ -36,6 +36,7 @@ References. You write it, section by section.
   is not "confirmed".
 - Methods come from the scripts that ran and the decisions, exclusions with their reason included.
 - Limitations come from the "Limits" of the findings and the dissenting signals of the synthesis.
+<!-- @relation(R-AI-10, scope=line) -->
 - A reference only for a source that was opened. Otherwise write `[citation needed]`. Never invent one.
 
 ## 5 Check

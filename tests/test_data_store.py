@@ -50,13 +50,15 @@ class Store(unittest.TestCase):
         with open(p, "a") as fh:
             fh.write("2,99\n")
 
-    def test_copy_is_read_only_and_original_stays(self):  # R-DATA-1, R-DATA-2
+    def test_copy_is_read_only_and_original_stays(self):
+        """@relation(R-DATA-1, R-DATA-2, scope=function)"""
         self.assertEqual(self.add("--tier", "1").returncode, 0)
         p = os.path.join(self.home, "shared_data/raw/pots/pots.csv")
         self.assertEqual(open(p).read(), open(self.raw).read())
         self.assertEqual(os.stat(p).st_mode & 0o222, 0)
 
-    def test_a_changed_file_reaches_the_results(self):  # R-DATA-3
+    def test_a_changed_file_reaches_the_results(self):
+        """@relation(R-DATA-3, scope=function)"""
         self.result()
         self.add("--tier", "2", "--exp-id", "E01")
         self.ok("data_store.py", "check"); self.ok("ledger_check.py")
@@ -74,7 +76,8 @@ class Store(unittest.TestCase):
         os.remove(p)
         self.assertIn("missing", self.run_("data_store.py", "check", "--quick").stdout)
 
-    def test_quick_check_keeps_what_a_full_check_found(self):  # R-DATA-3
+    def test_quick_check_keeps_what_a_full_check_found(self):
+        """@relation(R-DATA-3, scope=function)"""
         self.add("--tier", "1")
         p = os.path.join(self.home, "shared_data/raw/pots/pots.csv"); t = os.stat(p).st_mtime
         os.chmod(p, 0o644)
@@ -89,7 +92,8 @@ class Store(unittest.TestCase):
         os.rename(p, p + "x"); self.assertIn("missing", self.run_("data_store.py", "check").stdout); os.rename(p + "x", p)      # and with a full check
         self.assertIn("changed", self.run_("data_store.py", "check", "--quick").stdout)
 
-    def test_other_content_needs_a_decision(self):  # R-DATA-4
+    def test_other_content_needs_a_decision(self):
+        """@relation(R-DATA-4, scope=function)"""
         self.add("--tier", "1")
         self.damage(self.raw)
         self.assertIn("registered with other content", self.add("--tier", "1").stderr)
@@ -100,14 +104,16 @@ class Store(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.ok("data_store.py", "check")
 
-    def test_move_only_for_public_data(self):  # R-DATA-4
+    def test_move_only_for_public_data(self):
+        """@relation(R-DATA-4, scope=function)"""
         self.assertNotEqual(self.add("--tier", "1", "--move").returncode, 0)
         self.assertNotEqual(self.add("--tier", "2", "--move").returncode, 0)
         self.assertTrue(os.path.exists(self.raw))
         self.assertEqual(self.add("--tier", "3", "--move").returncode, 0)
         self.assertFalse(os.path.exists(self.raw))
 
-    def test_backup_keeps_the_good_copy(self):  # R-DATA-6
+    def test_backup_keeps_the_good_copy(self):
+        """@relation(R-DATA-6, scope=function)"""
         self.add("--tier", "2")
         disk = os.path.join(self.home, "disk"); os.makedirs(disk)
         self.assertIn("1 file(s) copied", self.ok("data_store.py", "backup", disk))
@@ -121,7 +127,8 @@ class Store(unittest.TestCase):
         self.assertEqual(r.returncode, 1); self.assertIn("NOT copied", r.stdout); self.assertFalse(os.path.exists(kept))
         self.assertNotEqual(self.run_("data_store.py", "backup", os.path.join(self.home, "no_disk")).returncode, 0)
 
-    def test_public_data_is_not_in_the_backup_by_default(self):  # R-DATA-1, R-DATA-6
+    def test_public_data_is_not_in_the_backup_by_default(self):
+        """@relation(R-DATA-1, R-DATA-6, scope=function)"""
         self.add("--tier", "3")
         disk = os.path.join(self.home, "disk"); os.makedirs(disk)
         self.assertIn("0 file(s) copied", self.ok("data_store.py", "backup", disk))
@@ -132,12 +139,14 @@ class Store(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         return '"deny"' in r.stdout
 
-    def test_guard(self):  # R-DATA-7
+    def test_guard(self):
+        """@relation(R-DATA-7, scope=function)"""
         self.ok("data_store.py", "init")
         self.ok("data_store.py", "add", self.raw, "--tier", "1", "--origin", "x", "--in-place")
         self.guard_cases()
 
-    def test_guard_for_files_that_stay_in_the_project(self):  # R-DATA-7
+    def test_guard_for_files_that_stay_in_the_project(self):
+        """@relation(R-DATA-7, scope=function)"""
         self.assertEqual(self.add("--tier", "1", "--in-place").returncode, 0)
         ask = lambda c: "deny" in self.run_("hooks/store_guard.py", stdin=json.dumps({"tool_name": "Bash", "cwd": os.path.join(self.home, "plants"), "tool_input": {"command": c}})).stdout
         for c in ("find . -name '*.pyc' -delete", "find . -name __pycache__ -exec rm -rf {} +", "find . -name '*.log' -delete", "rm data/other.csv"):
@@ -145,13 +154,15 @@ class Store(unittest.TestCase):
         for c in ("find . -name '*.csv' -delete", "find . -type f -delete", "git clean -fdx", "git checkout -- data/pots.csv", "git restore data", "rm data/pots.csv"):
             self.assertTrue(ask(c), c)
 
-    def test_a_file_that_cannot_be_read(self):  # R-DATA-3
+    def test_a_file_that_cannot_be_read(self):
+        """@relation(R-DATA-3, scope=function)"""
         self.add("--tier", "1"); p = os.path.join(self.home, "shared_data/raw/pots/pots.csv"); os.chmod(p, 0)
         for a in ([], ["--quick"], ["--quick"]):
             r = self.run_("data_store.py", "check", *a); self.assertIn("not readable", r.stdout); self.assertEqual(r.returncode, 1)
         os.chmod(p, 0o444); self.assertEqual(self.run_("data_store.py", "check").returncode, 0); self.assertEqual(self.run_("data_store.py", "check", "--quick").returncode, 0)
 
-    def test_guard_when_the_store_is_a_link(self):  # R-DATA-7
+    def test_guard_when_the_store_is_a_link(self):
+        """@relation(R-DATA-7, scope=function)"""
         disk = os.path.join(self.home, "disk"); os.makedirs(disk); os.symlink(disk, os.path.join(self.home, "shared_data"))
         self.ok("data_store.py", "init"); loose = self.write("disk/raw/loose.csv", "1")
         self.ok("data_store.py", "add", loose, "--tier", "1", "--origin", "x", "--in-place")
@@ -182,7 +193,8 @@ class Store(unittest.TestCase):
         self.assertFalse(self.refused("Write", file_path=self.home + "/plants/analysis/a.py"))
 
     # ---- faults that a review found, each with the way it was proved
-    def test_second_experiment_keeps_the_first(self):  # R-DATA-5
+    def test_second_experiment_keeps_the_first(self):
+        """@relation(R-DATA-5, scope=function)"""
         self.result(); self.add("--tier", "1", "--exp-id", "E01")
         self.ok("ledger_add.py", "experiment", "--title", "again", "--raw-path", "x")
         self.add("--tier", "1", "--exp-id", "E02"); self.add("--tier", "1")
@@ -190,7 +202,8 @@ class Store(unittest.TestCase):
         self.damage(os.path.join(self.home, "shared_data/raw/pots/pots.csv")); self.run_("data_store.py", "check")
         self.assertIn("provisional", self.ok("ledger_query.py"))                 # without a separate ledger_check
 
-    def test_a_replaced_file_is_kept(self):  # R-DATA-4
+    def test_a_replaced_file_is_kept(self):
+        """@relation(R-DATA-4, scope=function)"""
         self.add("--tier", "1"); old = open(self.raw).read(); self.damage(self.raw)
         other = self.ok("ledger_add.py", "decision", "--quote", "use blue", "--effect", "info").strip()
         self.assertIn("not a valid decision", self.add("--tier", "1", "--decision", other).stderr)
@@ -200,7 +213,8 @@ class Store(unittest.TestCase):
         self.assertEqual(open(os.path.join(d, os.listdir(d)[0])).read(), old)
         self.assertIn("99", open(os.path.join(self.home, "shared_data/raw/pots/pots.csv")).read())
 
-    def test_results_of_a_replaced_file(self):  # R-DATA-4
+    def test_results_of_a_replaced_file(self):
+        """@relation(R-DATA-4, scope=function)"""
         import time
         old = self.result(); self.add("--tier", "1", "--exp-id", "E01"); self.damage(self.raw)
         did = self.ok("ledger_add.py", "decision", "--quote", "typing error", "--effect", "corrected").strip()
@@ -212,21 +226,24 @@ class Store(unittest.TestCase):
         self.ok("ledger_check.py"); lines = self.ok("ledger_query.py").splitlines()
         self.assertEqual({l.split(" | ")[0]: "critic-reviewed" in l for l in lines if l.startswith("R-")}, {old: False, new: True})
 
-    def test_move_does_not_delete_registered_data(self):  # R-DATA-4
+    def test_move_does_not_delete_registered_data(self):
+        """@relation(R-DATA-4, scope=function)"""
         self.add("--tier", "1", "--in-place")
         self.assertNotEqual(self.add("--tier", "3", "--move").returncode, 0)
         twin = self.write("plants/twin.csv", open(self.raw).read())
         self.assertNotEqual(self.run_("data_store.py", "add", twin, "--tier", "3", "--origin", "x", "--move").returncode, 0)
         self.assertTrue(os.path.exists(self.raw) and os.path.exists(twin))
 
-    def test_backup_after_a_stopped_one_and_wrong_tiers(self):  # R-DATA-6
+    def test_backup_after_a_stopped_one_and_wrong_tiers(self):
+        """@relation(R-DATA-6, scope=function)"""
         self.add("--tier", "2"); disk = os.path.join(self.home, "disk")
         left = self.write("disk/files/shared_data/provider/pots/pots.csv.77.copying", "half"); os.chmod(left, 0o444)
         self.assertNotEqual(self.run_("data_store.py", "backup", disk, "--tiers", "raw").returncode, 0)
         self.assertIn("backup without a problem: never", self.ok("data_store.py", "status"))
         self.assertIn("1 file(s) copied", self.ok("data_store.py", "backup", disk, "--tiers", "1, 2")); self.assertFalse(os.path.exists(left))
 
-    def test_folders(self):  # R-DATA-2
+    def test_folders(self):
+        """@relation(R-DATA-2, scope=function)"""
         for f in ("run.1/a.csv", "run.2/b.csv", "run.2/venv_leaves/c.csv"):
             self.write("plants/" + f, f)
         os.symlink("b.csv", os.path.join(self.home, "plants/run.2/link.csv"))
@@ -234,7 +251,8 @@ class Store(unittest.TestCase):
         add("run.1"); self.assertIn("link.csv", add("run.2"))
         self.assertEqual({r["path"] for r in self.catalogue()}, {"shared_data/raw/run.1/a.csv", "shared_data/raw/run.2/b.csv", "shared_data/raw/run.2/venv_leaves/c.csv"})
 
-    def test_two_at_once(self):  # R-DATA-2
+    def test_two_at_once(self):
+        """@relation(R-DATA-2, scope=function)"""
         from concurrent.futures import ThreadPoolExecutor
         fs = [self.write(f"plants/{i}/same.csv", str(i)) for i in range(8)]
         with ThreadPoolExecutor(8) as ex:

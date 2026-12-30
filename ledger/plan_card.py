@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# Requirements: R-PLAN-1, R-PLAN-2, R-PLAN-3, R-PLAN-4, R-PLAN-6
 """The plan card: what the scientist asked for, row by row, and what exists for each row. It warns; it never blocks.
 
   plan_card.py find "<comparison>" [--project P]     BEFORE saying something was not run, and before any new design:
@@ -20,6 +19,9 @@ DIR/plan.json, written by the main thread:
    "existing_methods": [{"what": "… or 'none found: where you looked'", "reused": "yes|no", "why": "…"}]}
 Files and register sources that carry the row id (A1_screen.csv) link themselves. The state of a row comes from files and
 register; what was said and set is kept in ~/ledger/plan_log.jsonl (append-only).
+
+
+@relation(R-PLAN-1, R-PLAN-2, R-PLAN-3, R-PLAN-4, R-PLAN-6, scope=file)
 """
 import argparse, contextlib, fcntl, glob, json, os, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -517,7 +519,7 @@ def handover(a):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(description=__doc__.split("@relation")[0].rstrip(), formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
     p = sp.add_parser("find"); p.add_argument("what"); p.add_argument("--row"); p.add_argument("--project")
     p = sp.add_parser("show"); p.add_argument("dir")

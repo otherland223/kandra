@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# Requirements: R-SEE-1, R-SEE-2, R-SEE-3, R-SEE-4
 """Cross-project visibility. Other projects' findings are hidden by default; the scientist's decisions,
 definitions, dataset caveats and the data store are never hidden.
 
@@ -12,6 +11,9 @@ definitions, dataset caveats and the data store are never hidden.
 
 The scientist can say it in normal words, or type the command after a '!' in Claude Code. Run 'on' only after the scientist asked for it. The session is identified by CLAUDE_CODE_SESSION_ID (set by Claude Code in Bash),
 LAB_SESSION_ID, or else the most recent session started in this folder. 'on'/'off' ask the scientist's permission.
+
+
+@relation(R-SEE-1, R-SEE-2, R-SEE-3, R-SEE-4, scope=file)
 """
 import glob, json, os, sys, tempfile, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -117,7 +119,7 @@ def latest_session_here(cwd):
 def main():
     args = sys.argv[1:]
     if not args or args[0] not in ("on", "off", "status", "clean"):
-        sys.exit(__doc__)
+        sys.exit(__doc__.split("@relation")[0].rstrip())
     cwd = os.getcwd()
     proj = C.project_of(cwd)
     sid = current_sid(cwd)

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Requirements: R-QUA-2
+# @relation(R-QUA-2, scope=file)
 # Quick checks of files and texts. Usage: tests/check.sh
 cd "$(dirname "$0")/.." || exit 1; bad=0; out=$(mktemp); site=$(mktemp -d); trap 'rm -rf "$out" "$site"' EXIT
 say() { if "${@:2}" > "$out" 2>&1; then echo "ok    $1"; else echo "WRONG $1"; cat "$out"; bad=1; fi; }
@@ -29,8 +29,11 @@ say "scripts, JSON and pictures can be read" readable
 say "links in the documentation" links
 say "one version everywhere" version
 say "no dashes and semicolons in the texts" prose
-say "no private paths, addresses or keys" private  # R-QUA-2
-say "each requirement has code and a test" python3 tests/trace.py  # R-QUA-3
-say "the main picture shows what the demo shows" python3 docs/img/make_main.py --check  # R-QUA-1
+# @relation(R-QUA-2, scope=line)
+say "no private paths, addresses or keys" private
+# @relation(R-QUA-3, scope=line)
+say "each requirement has code and a test" python3 tests/trace.py
+# @relation(R-QUA-1, scope=line)
+say "the main picture shows what the demo shows" python3 docs/img/make_main.py --check
 say "the start page can be built" docs/site/build.sh "$site/page" --only-start-page
 exit $bad

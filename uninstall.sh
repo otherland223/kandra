@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Requirements: R-SET-3
+# @relation(R-SET-3, scope=file)
 # Kandra — undo the install. Never deletes ~/ledger (the scientist's registered decisions live there) and never
 # touches a file it did not create or that was changed since.
 #   bash uninstall.sh [--dry-run]

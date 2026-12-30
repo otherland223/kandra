@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# Requirements: R-REG-1, R-REG-2, R-REG-5, R-REG-6, R-REV-1, R-REV-2
 """Append to the lab registers (append-only, locked). Used by Claude and the agents.
 
   ledger_add.py result   --project P --claim TEXT [--line L] [--source S] [--exp-ids E1;E2] [--status loose]
@@ -16,6 +15,9 @@
   ledger_add.py output   --type T --title T --file F [--cites R1;R2] [--status draft]
 
 A result marked loose without --source and --exp-ids is written as no-source. Prints the new id.
+
+
+@relation(R-REG-1, R-REG-2, R-REG-5, R-REG-6, R-REV-1, R-REV-2, scope=file)
 """
 import argparse, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -212,7 +214,7 @@ def output(a):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(description=__doc__.split("@relation")[0].rstrip(), formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
     r = sp.add_parser("result")
     for f in ("--line", "--source", "--exp-ids", "--definition-id", "--script", "--figures", "--doc", "--builds-on",

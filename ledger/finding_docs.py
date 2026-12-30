@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-# Requirements: R-REG-9
 """Write <project>/findings/INDEX.md: every registered result of a project with its current status.
 
 The documenter writes the finding documents (F-NNN.md) and then runs: finding_docs.py --project P
 Only an INDEX.md that carries the marker line is rewritten. One that somebody else wrote is left alone.
 
   finding_docs.py [--project P] [--home H] [--ledger L]
+
+
+@relation(R-REG-9, scope=file)
 """
 import argparse, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

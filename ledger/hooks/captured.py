@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-# Requirements: R-SES-3
-"""PostToolUse (Write|Edit|NotebookEdit): log every written file with its project."""
+"""PostToolUse (Write|Edit|NotebookEdit): log every written file with its project.
+
+@relation(R-SES-3, scope=file)
+"""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _safe

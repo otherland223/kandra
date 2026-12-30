@@ -151,6 +151,7 @@ You (the main thread) plan, delegate, track plan.md and talk to the scientist. Y
 
 ## Arcs
 An arc is one line of research: the questions that follow from each other, until the data have no more to say about it.
+<!-- @relation(R-AI-8, scope=line) -->
 A new arc looks for what the results so far do not explain ("New direction" above). Only the scientist starts or ends one.
 Offer a new arc when two of these are true: a review found that no large effect is left, three results in a row have weak
 evidence, the critic noted twice in a row that nothing new was added, all new candidates overlap with accepted results.

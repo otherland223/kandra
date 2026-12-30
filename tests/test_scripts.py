@@ -25,7 +25,8 @@ class Scripts(T.Base):
     def query(self, *a):
         return self.run_(*a, script="ledger_query.py")
 
-    def test_outputs_that_cite_a_withdrawn_result(self):  # R-REG-8
+    def test_outputs_that_cite_a_withdrawn_result(self):
+        """@relation(R-REG-8, scope=function)"""
         good, bad = self.result("f", claim="stays"), self.result("f", claim="goes")
         for title, rid in (("safe talk", good), ("old poster", bad)):
             self.assertRegex(self.add("output", "--type", "talk", "--title", title, "--file", "t.pdf", "--cites", rid, "--status", "presented"), r"^O\d\d")
@@ -35,7 +36,8 @@ class Scripts(T.Base):
         stale = self.text(self.led, "STALE.md")
         self.assertIn(f"old poster (presented): {bad} (withdrawn)", stale); self.assertNotIn("safe talk", stale)
 
-    def test_lists_for_reading(self):  # R-REG-9
+    def test_lists_for_reading(self):
+        """@relation(R-REG-9, scope=function)"""
         doc = self.file("findings/F-001_x/F-001.md", self.proj, text="# x\nStatus: loose\n")
         rid = self.result("f", claim="a | claim"); self.add("status", "--id", rid, "--status", "critic_accepted", "--doc", doc)
         self.run_(script="ledger_check.py")
@@ -49,26 +51,30 @@ class Scripts(T.Base):
             fh.write("# my own list\n")
         self.assertIn("left alone", run()); self.assertEqual(self.text(index), "# my own list\n")
 
-    def test_finding_document_that_disagrees(self):  # R-REG-9
+    def test_finding_document_that_disagrees(self):
+        """@relation(R-REG-9, scope=function)"""
         doc = self.file("findings/F-002_x/F-002.md", self.proj, text="# x\nStatus: critic-reviewed\n")
         rid = self.result("f"); self.add("status", "--id", rid, "--status", "withdrawn", "--doc", doc)
         self.run_(script="ledger_check.py")
         self.assertIn("finding document says 'critic-reviewed', register says 'withdrawn'", self.query("--text", rid))
 
-    def test_look_up(self):  # R-REG-10
+    def test_look_up(self):
+        """@relation(R-REG-10, scope=function)"""
         a, b = self.result("f", claim="tall pots"), self.result("f", claim="small pots"); self.add("status", "--id", b, "--status", "withdrawn")
         self.add("experiment", "--title", "bench 2", "--raw-path", "raw/x", "--caveats", "lamp broken")
         self.assertIn("lamp broken", self.query("--experiments", "--text", "bench")); self.assertEqual(self.query("--experiments", "--text", "zzz"), "")
         self.assertIn(b, self.query("--status", "withdrawn")); self.assertNotIn(a, self.query("--status", "withdrawn"))
         self.assertIn(a, self.query("--text", "TALL")); self.assertNotIn(b, self.query("--text", "TALL"))
 
-    def test_a_decision_finds_results_in_other_projects(self):  # R-REG-2, R-SEE-1
+    def test_a_decision_finds_results_in_other_projects(self):
+        """@relation(R-REG-2, R-SEE-1, scope=function)"""
         rid = self.result("f", project="P3", claim="HIDDEN bench 2 result")
         out = self.add("decision", "--quote", "bench 2 was wrong", "--effect", "excluded", "--applies-to-match", "bench 2")
         self.assertIn("applies to 1 result(s)", out); self.assertNotIn("HIDDEN", out)
         self.assertEqual(self.rows("decisions.csv")[-1]["applies_to"], rid)
 
-    def test_show_other_projects_for_an_hour(self):  # R-SEE-1, R-SEE-2
+    def test_show_other_projects_for_an_hour(self):
+        """@relation(R-SEE-1, R-SEE-2, scope=function)"""
         self.result("f", project="P3", claim="other claim")
         there = os.path.join(self.root, "P3", "findings", "x.md")
         hidden = lambda: '"deny"' in self.hook("scope_guard.py", tool_name="Read", tool_input={"file_path": there})
@@ -84,22 +90,26 @@ class Scripts(T.Base):
         scope("on"); scope("off"); self.assertTrue(hidden())
         self.sid = "unknown"; self.assertIn("no session record", scope("on", ok=False)); scope("wrong", ok=False)
 
-    def test_clean_start_hides_own_results(self):  # R-SEE-3
+    def test_clean_start_hides_own_results(self):
+        """@relation(R-SEE-3, scope=function)"""
         self.result("f", claim="own claim"); self.assertIn("own claim", self.query())
         self.run_("clean", script="scope.py"); self.assertIn("CLEAN START", self.run_("status", script="scope.py"))
         self.assertNotIn("own claim", self.query())
         self.run_("clean", "off", script="scope.py"); self.assertIn("own claim", self.query())
 
-    def test_a_message_that_names_a_result(self):  # R-SES-2
+    def test_a_message_that_names_a_result(self):
+        """@relation(R-SES-2, scope=function)"""
         rid = self.result("f", claim="SECRET claim"); self.add("status", "--id", rid, "--status", "withdrawn")
         out = self.hook("pi_prompt.py", prompt=f"are you sure about {rid}?")
         self.assertIn(f"register: {rid} — withdrawn", out); self.assertIn("only with new data or a new", out)
         self.assertEqual(self.rows("pi_prompts.csv")[-1]["prompt"], f"are you sure about {rid}?")
 
-    def test_an_expectation_is_no_criterion(self):  # R-SES-2
+    def test_an_expectation_is_no_criterion(self):
+        """@relation(R-SES-2, scope=function)"""
         self.assertIn("NOT the filter or criterion", self.hook("pi_prompt.py", prompt="the cut-off should give only the tall pots"))
 
-    def test_a_broken_hook_writes_a_log(self):  # R-SES-4
+    def test_a_broken_hook_writes_a_log(self):
+        """@relation(R-SES-4, scope=function)"""
         self.config(hidden_dirs=5)
         self.assertNotIn("deny", self.hook("scope_guard.py", clean_log=False, tool_name="Read", tool_input={"file_path": os.path.join(self.root, "P3", "x.md")}))
         self.assertIn("scope_guard.py", self.text(self.led, "hook_errors.log")); self.assertIn("logged an error", self.hook("session_card.py", clean_log=False, source="resume"))
@@ -109,7 +119,8 @@ class Scripts(T.Base):
                            capture_output=True, text=True, env=self.env(), cwd=self.proj)
         self.assertEqual(r.stderr, ""); return r.returncode, r.stdout
 
-    def test_a_draft_is_checked(self):  # R-OUT-1
+    def test_a_draft_is_checked(self):
+        """@relation(R-OUT-1, scope=function)"""
         good, new, bad = (self.result("f", claim=c) for c in ("SECRET a", "SECRET b", "SECRET c"))
         self.add("status", "--id", good, "--status", "critic_accepted"); self.add("status", "--id", bad, "--status", "withdrawn")
         code, out = self.check_draft(f"# T\n## Abstract\nTaller by 20 % [{good}].\n## 3. Results\n### 3.1 Height\nMore [{new}] and less [{bad}].\n\nIt was 14 cm.\nSee Figure 2.\n## Methods\n12 pots.\n")
@@ -121,7 +132,8 @@ class Scripts(T.Base):
                            (f"## Results\n### Taller [{bad}]\nYes [{good}].\n", 1)):
             self.assertEqual(self.check_draft(text)[0], code, text)
 
-    def test_numbers_without_an_id_are_found(self):  # R-OUT-1
+    def test_numbers_without_an_id_are_found(self):
+        """@relation(R-OUT-1, scope=function)"""
         g = self.result("f"); self.add("status", "--id", g, "--status", "critic_accepted"); end = f"\n\nTaller [{g}].\n"
         for text, line in ((f"## Results\nTaller by 20 % [{g}]. Also 35 % heavier.\n", 2), ("# Results\n## Height\nIt was 15 cm." + end, 3), ("# T\n### Results\nIt was 15 cm." + end, 3),
                            ("**Results**\n\nIt was 15 cm." + end, 3), ("Results\n=====\nIt was 15 cm." + end, 3), ("## **Abstract**\nIt was 15 cm." + end, 2), ("## III. Results\nIt was 15 cm." + end, 2),
@@ -132,7 +144,8 @@ class Scripts(T.Base):
             self.assertNotIn("a number", self.check_draft(text)[1], text)
         self.assertIn("No section Abstract or Results", self.check_draft(end)[1])
 
-    def test_a_new_version_replaces_the_old_one(self):  # R-REG-8
+    def test_a_new_version_replaces_the_old_one(self):
+        """@relation(R-REG-8, scope=function)"""
         bad = self.result("f"); o = self.add("output", "--type", "manuscript", "--title", "my paper", "--file", "reports/m/draft_v1.md", "--cites", bad).strip()
         self.add("status", "--id", bad, "--status", "withdrawn"); self.run_(script="ledger_check.py")
         self.assertIn("my paper", self.text(self.led, "OVERVIEW_P1.txt"), "the start card names it, also after a path without the project")
@@ -140,14 +153,16 @@ class Scripts(T.Base):
         self.add("output", "--type", "manuscript", "--title", "v2", "--file", "reports/m/draft_v2.md", "--replaces", o)
         self.assertIn("outputs at risk=0", self.run_(script="ledger_check.py"))
 
-    def test_installed_versions(self):  # R-REG-12
+    def test_installed_versions(self):
+        """@relation(R-REG-12, scope=function)"""
         self.config(version_commands=["git --version", "no-such-program --version", "", 5, "a \"b"])
         t = self.text(self.run_(script="env_snapshot.py").strip())
         self.assertIn(sys.version.split()[0], t); self.assertIn("git version", t); self.assertIn("not available: FileNotFoundError", t)
 
         self.config(version_commands="git --version"); self.assertIn("git version", self.text(self.run_(script="env_snapshot.py").strip()))
 
-    def test_the_scientist_is_greeted(self):  # R-SES-5
+    def test_the_scientist_is_greeted(self):
+        """@relation(R-SES-5, scope=function)"""
         start = lambda **kw: (self.hook("session_card.py", **dict({"source": "startup"}, **kw)), self.greeting)[1]
         self.assertIn("project P1. No results yet", start()); self.assertIn("other projects are hidden", self.greeting)
         self.result("f", claim="SECRET"); rid = self.result("f", claim="SECRET"); self.add("status", "--id", rid, "--status", "withdrawn")
@@ -159,7 +174,8 @@ class Scripts(T.Base):
         self.assertIn("start Claude in a project folder", start(session_id="home", cwd=self.root))
         self.config(greeting=False); self.assertEqual(start(), "")
 
-    def test_hidden_also_after_cd(self):  # R-SEE-1
+    def test_hidden_also_after_cd(self):
+        """@relation(R-SEE-1, scope=function)"""
         self.file("findings/F-001/F-001.md", os.path.join(self.root, "P3")); self.file("data/x.csv", os.path.join(self.root, "P3")); self.file("own.csv", self.proj)
         deny = lambda c: '"deny"' in self.hook("scope_guard.py", tool_name="Bash", tool_input={"command": c.replace("~", self.root)})
         for c in ("cd ~/P3 && cat findings/F-001/F-001.md", "cd ../P3; cat findings/F-001/F-001.md", "cd ~ && cat P3/findings/F-001/F-001.md", "cd ~/P3 && ls findings", "cd ~/P3/findings", "cd ~/P3/findings && ls", "cd ~/P3 && grep -r x .", "cd ~/P3\ncat findings/*/*.md"):
@@ -167,16 +183,19 @@ class Scripts(T.Base):
         for c in ("cd ~/P3 && cat data/x.csv", "cd ~/P3 && find data -name '*.csv'", "cd analysis && ls", "cd ~/P1 && cat own.csv", "cd ~/P1 && grep -r x .", "cd ~/shared_data && ls -R", "cd /tmp && ls"):
             self.assertFalse(deny(c), c)
 
-    def test_words_of_another_language(self):  # R-SES-2
+    def test_words_of_another_language(self):
+        """@relation(R-SES-2, scope=function)"""
         say = lambda: self.hook("pi_prompt.py", prompt="la maceta 3 no cuenta")
         self.assertEqual(say(), ""); self.config(cues={"decision": ["no cuenta"]}); self.assertIn("ledger_add.py decision", say())
 
-    def test_notes_files_made_by_commands(self):  # R-SES-3
+    def test_notes_files_made_by_commands(self):
+        """@relation(R-SES-3, scope=function)"""
         new, old = self.file("new.csv", when=time.time()), self.file("old.csv", when=time.time() - 4000)
         self.hook("captured.py", tool_name="Bash", tool_input={"command": f"python3 x.py {new} {old} {self.w}/not_there.csv"})
         self.assertEqual([r["path"] for r in self.rows("captured.csv")], [new])
 
-    def test_find_data_and_status(self):  # R-DATA-8
+    def test_find_data_and_status(self):
+        """@relation(R-DATA-8, scope=function)"""
         d = lambda *a, **kw: self.run_(*a, script="data_store.py", **kw)
         self.config(lab_root=self.root)
         d("init"); one, two = self.file("pots.csv", self.proj), self.file("copy.csv", self.proj)
@@ -188,7 +207,8 @@ class Scripts(T.Base):
 
 
 class Files(unittest.TestCase):
-    def test_switch_the_hooks_off_and_on(self):  # R-SET-4
+    def test_switch_the_hooks_off_and_on(self):
+        """@relation(R-SET-4, scope=function)"""
         import tempfile
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, "settings.json")
@@ -203,7 +223,8 @@ class Files(unittest.TestCase):
                 self.assertIn("echo mine", str(s)); self.assertEqual(s["model"], "opus"); seen.append("store_guard.py" in str(s))
             self.assertEqual(seen, [True, False, True])
 
-    def test_only_the_standard_library(self):  # R-QUA-4
+    def test_only_the_standard_library(self):
+        """@relation(R-QUA-4, scope=function)"""
         known = getattr(sys, "stdlib_module_names", None)
         if not known:
             self.skipTest("Python 3.9 has no list of its own modules")

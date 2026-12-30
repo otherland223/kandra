@@ -77,6 +77,7 @@ The average hides them.
   other, with their number and groups.
 - **4C Outliers:** the most unusual 5 % over all variables. In which variables, by how much, and do they cluster?
 
+<!-- @relation(R-AI-7, scope=line) -->
 ## Step 5: what is missing (required)
 The absence of an expected signal is a signal.
 - **5A Expected associations** from FIELD.md or common knowledge of the subject, when both sides were measured. |rho| < 0.1

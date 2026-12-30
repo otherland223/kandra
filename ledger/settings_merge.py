@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# Requirements: R-SET-2, R-SET-3, R-SET-4
 """Add or remove the lab system's hooks and permission rules in ~/.claude/settings.json.
 
   settings_merge.py add [--dry-run]     append our hook entries and allow rules; every other key is kept
@@ -7,6 +6,9 @@
 
 Before any write: a timestamped backup (never overwritten). Aborts without writing if the file is not valid
 JSON or if disableAllHooks is true. Writes are atomic. Idempotent.
+
+
+@relation(R-SET-2, R-SET-3, R-SET-4, scope=file)
 """
 import json, os, shlex, shutil, sys, time
 
@@ -46,7 +48,7 @@ def ours(entry):
 
 def main():
     if len(sys.argv) < 2 or sys.argv[1] not in ("add", "remove"):
-        sys.exit(__doc__)
+        sys.exit(__doc__.split("@relation")[0].rstrip())
     mode, dry = sys.argv[1], "--dry-run" in sys.argv
     raw = open(SETTINGS, encoding="utf-8").read() if os.path.exists(SETTINGS) else "{}"
     try:
